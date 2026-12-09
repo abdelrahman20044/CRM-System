@@ -44,10 +44,7 @@ exports.getDeal = catchAsync(async (req, res, next) => {
 });
 
 exports.createDeal = catchAsync(async (req, res, next) => {
-  const contact = await Contact.findOne({
-    _id: req.body.contact,
-    company: req.user.company,
-  });
+  const contact = await Contact.findOne(buildFilter(req, req.body.contact));
 
   if (!contact) {
     return next(new AppError("Invalid contact for your company", 400));

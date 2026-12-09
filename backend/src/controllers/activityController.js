@@ -1,3 +1,4 @@
+const validateRelated = require("../utils/validateRelated");
 const Activity = require("../models/Activity");
 const catchAsync = require("../utils/catchAsync");
 const AppError = require("../utils/appError");
@@ -5,7 +6,7 @@ const APIFeatures = require("../utils/apiFeatures");
 const buildFilter = require("../utils/buildfilter");
 
 exports.getAllActivities = catchAsync(async (req, res, next) => {
-  const query = buildFilter(req);
+  const query = buildFilter(req, undefined, "performedBy");
 
   // Optional: filter by related entity  ?relatedTo=Deal&relatedId=664a...
   if (req.query.relatedTo) query.relatedTo = req.query.relatedTo;
@@ -27,11 +28,8 @@ exports.getAllActivities = catchAsync(async (req, res, next) => {
 });
 
 exports.getActivity = catchAsync(async (req, res, next) => {
-  const filter = buildFilter(req, req.params.id);
-  const activity = await Activity.findOne(filter).populate(
-    "performedBy",
-    "name email",
-  );
+  const filter = buildFilter(req, req.params.id, "performedBy");
+  const activity = await Activity.findOne(filter).populate("performedBy", "name email");
 
   if (!activity) {
     return next(new AppError("No activity found with this ID", 404));
@@ -44,6 +42,7 @@ exports.getActivity = catchAsync(async (req, res, next) => {
 });
 
 exports.createActivity = catchAsync(async (req, res, next) => {
+  await validateRelated(req);
   // req.body is already validated & whitelisted by Zod
   const activity = await Activity.create({
     ...req.body,
@@ -58,7 +57,12 @@ exports.createActivity = catchAsync(async (req, res, next) => {
 });
 
 exports.updateActivity = catchAsync(async (req, res, next) => {
-  const filter = buildFilter(req, req.params.id);
+  const filter = buildFilter(req, req.params.id, "performedBy");
+  if (req.body.relatedTo !== undefined || req.body.relatedId !== undefined) {
+    const current = await Activity.findOne(filter);
+    if (!current) return next(new AppError("Record not found", 404));
+    await validateRelated(req, current);
+  }
 
   // req.body is already whitelisted by Zod (no company/performedBy possible)
   const activity = await Activity.findOneAndUpdate(filter, req.body, {
@@ -77,7 +81,7 @@ exports.updateActivity = catchAsync(async (req, res, next) => {
 });
 
 exports.deleteActivity = catchAsync(async (req, res, next) => {
-  const filter = buildFilter(req, req.params.id);
+  const filter = buildFilter(req, req.params.id, "performedBy");
   const activity = await Activity.findOneAndDelete(filter);
 
   if (!activity) {

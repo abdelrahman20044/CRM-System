@@ -11,6 +11,10 @@ class ApiFeatures {
     excludedFields.forEach((el) => delete queryobj[el]);
     delete queryobj.company;
     delete queryobj.assignedTo;
+    delete queryobj.performedBy;
+    for (const key of Object.keys(queryobj)) {
+      if (key.includes(".") || key.startsWith("$")) delete queryobj[key];
+    }
 
     // Advanced filtering
     let querystr = JSON.stringify(queryobj);
@@ -33,7 +37,20 @@ class ApiFeatures {
   }
   limitFields() {
     if (this.queryString.fields) {
-      const fields = this.queryString.fields.split(",").join(" ");
+      const fields =
+        this.queryString.fields
+          .split(",")
+          .filter(
+            (field) =>
+              /^-?[a-zA-Z_][a-zA-Z0-9_]*$/.test(field) &&
+              ![
+                "password",
+                "passwordConfirm",
+                "passwordResetToken",
+                "passwordResetExpires",
+              ].includes(field.replace(/^-/, "")),
+          )
+          .join(" ") || "-__v";
       this.query = this.query.select(fields);
     } else {
       this.query = this.query.select("-__v");

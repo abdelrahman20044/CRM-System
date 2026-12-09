@@ -4,9 +4,7 @@ const handleCastErrorDB = (err) => {
   return new AppError(message, 400);
 };
 const handleDuplicateFieldsDB = (err) => {
-  const value = err.message.match(/(["'])(\\?.)*?\1/)[0];
-  const message = `Duplicate field value : ${value}. Please use another value!`;
-  return new AppError(message, 400);
+  return new AppError("Duplicate field value. Please use another value!", 400);
 };
 const handleValidationErrorDB = (err) => {
   const errors = Object.values(err.errors).map((el) => el.message);
@@ -56,7 +54,10 @@ module.exports = (err, req, res, next) => {
   if (error.name == "JsonWebTokenError") error = handleJsonWebTokenError();
   if (error.name == "TokenExpiredError") error = handleTokenExpiredError();
 
-  if (process.env.NODE_ENV === "production") {
+  if (err.type === "entity.parse.failed") error = new AppError("Invalid JSON body", 400);
+  if (err.type === "entity.too.large") error = new AppError("Request body is too large", 413);
+
+  if (process.env.NODE_ENV !== "development") {
     sendErrorProd(error, res);
   } else {
     // development, test, or any other environment

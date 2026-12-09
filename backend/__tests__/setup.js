@@ -1,24 +1,25 @@
 const mongoose = require("mongoose");
-const dotenv = require("dotenv");
+process.env.NODE_ENV = "test";
+process.env.JWT_SECRET = "disposable-test-secret-never-use-in-production";
+process.env.EXPIRES_IN = "1h";
+process.env.JWT_COOKIE_EXPIRES_IN = "1";
 
-process.env.NODE_ENV = "test"; // ← so app.js skips rate limiter, morgan, etc.
-dotenv.config({ path: "./config.env" });
-
-// Connect to a SEPARATE test database
 const connectTestDB = async () => {
-  const DB = process.env.DATABASE.replace(
-    "<db_password>",
-    process.env.DATABASE_PASSWORD,
-  );
-  const testDB = DB.replace("mongodb.net/", "mongodb.net/crm-test");
-  await mongoose.connect(testDB);
+  const uri = process.env.TEST_DATABASE;
+  // Never infer a destructive test database from application configuration.
+  if (!uri || !/^mongodb:\/\/(127\.0\.0\.1|localhost|mongo)(:\d+)?\/crm-test(?:[?]|$)/.test(uri)) {
+    throw new Error("TEST_DATABASE must explicitly target a local disposable crm-test database");
+  }
+  await mongoose.connect(uri);
+  await Promise.all([
+    require("../src/models/User").init(),
+    require("../src/models/Company").init(),
+  ]);
 };
-
-// Drop test database and disconnect
 const disconnectTestDB = async () => {
-  await mongoose.connection.db.dropDatabase();
-  await mongoose.connection.close();
+  if (mongoose.connection.readyState === 1) {
+    await mongoose.connection.db.dropDatabase();
+    await mongoose.disconnect();
+  }
 };
-
 module.exports = { connectTestDB, disconnectTestDB };
-

@@ -18,37 +18,14 @@ const globalErrorHandler = require("./controllers/errorController");
 const AppError = require("./utils/appError");
 const connectDB = require("./config/db");
 
-// Force DB connection before handling requests (crucial for Vercel Serverless)
-app.use(async (req, res, next) => {
-  await connectDB();
-  next();
+// Apply one explicit CORS policy to requests and preflights, before database work.
+app.use(cors(require("./config/cors")));
+
+app.use((req, res, next) => {
+  connectDB()
+    .then(() => next())
+    .catch(next);
 });
-
-// CORS
-app.use(
-  cors({
-    origin: function (origin, callback) {
-      // allow requests with no origin (mobile apps, curl, etc)
-      if (!origin) return callback(null, true);
-
-      // Allow localhost for dev
-      if (origin === "http://localhost:5173") return callback(null, true);
-
-      // Allow exact match from env variable
-      if (process.env.FRONTEND_URL && origin === process.env.FRONTEND_URL)
-        return callback(null, true);
-
-      // Allow dynamic Vercel preview URLs (useful since Vercel creates new URLs per commit)
-      if (origin.endsWith(".vercel.app")) return callback(null, true);
-
-      return callback(new Error("Not allowed by CORS"));
-    },
-    methods: ["GET", "POST", "PATCH", "PUT", "DELETE"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-    credentials: true,
-  }),
-);
-app.options("*", cors()); // handle preflight requests
 
 // Set security HTTP headers
 app.use(helmet());

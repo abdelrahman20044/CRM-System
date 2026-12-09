@@ -32,7 +32,7 @@ A Customer Relationship Management REST API built with Node.js, Express, and Mon
 
 ### Prerequisites
 
-- Node.js 20.19+ on the 20.x line, or 22.12+ (Mongoose 9 requires at least 20.19)
+- Node.js 22.12+ (CI and Docker use Node 22)
 - MongoDB (local or [MongoDB Atlas](https://www.mongodb.com/atlas))
 
 ### Installation
@@ -51,7 +51,7 @@ In PowerShell, use `Copy-Item .env.example config.env` for the copy step. Edit t
 ```env
 NODE_ENV=development
 PORT=3000
-DATABASE=mongodb://127.0.0.1:27017/crm
+DATABASE=mongodb://127.0.0.1:27017/crm?replicaSet=rs0
 JWT_SECRET=your-secret-key-here
 EXPIRES_IN=90d
 JWT_COOKIE_EXPIRES_IN=90
@@ -78,17 +78,38 @@ npm start
 
 ### Docker and Vercel startup
 
-- **Local Docker:** from the repository root, run `docker compose up --build` with Docker's engine running and `backend/config.env` present. Compose starts the backend and MongoDB, sets `NODE_ENV=development`, and overrides `DATABASE` to use the `mongo` service. The Dockerfile runs `node server.js` after installing production dependencies; it does not use nodemon. Keep `PORT=3000`. Start the frontend separately. See the [root setup instructions](../README.md#run-with-docker-alternative) for port and shutdown details.
-- **Vercel:** `vercel.json` routes requests to `server.js` using `@vercel/node`. The file exports the Express app; Vercel handles the HTTP listener. In production, `server.js` deliberately skips its own `app.listen()`, and request middleware establishes the database connection. Set private environment variables in Vercel.
-- **Existing `start:prod`:** this script uses `cross-env`, which is not declared in this package. Even with that tool installed separately, `NODE_ENV=production` skips the standalone listener. Do not use it as local or Docker startup instructions. Scripts and production behavior remain unchanged pending a separately tested production-server change.
+- **Local Docker:** from the repository root, run `docker compose up --build` with Docker's engine running and `backend/config.env` present. Compose starts the backend and a single-node MongoDB replica set, sets `NODE_ENV=production`, and overrides `DATABASE` to use the `mongo` service with `replicaSet=rs0`. The Dockerfile runs `node server.js` after installing production dependencies; it does not use nodemon. Keep `PORT=3000`. Start the frontend separately. See the [root setup instructions](../README.md#run-with-docker-alternative) for port and shutdown details.
+- **Vercel:** `vercel.json` routes requests to `server.js` using `@vercel/node`. The file exports the Express app; Vercel handles the HTTP listener. When imported, `server.js` skips `app.listen()`, and request middleware establishes the database connection. Set private environment variables in Vercel.
+- **Standalone production:** set `NODE_ENV=production` in private `config.env` or the process environment and run `npm run start:prod`. This runs Node directly and opens the listener. Vercel imports the same file and continues to supply its own listener.
 
 ### Tests and formatting
 
-From `CRM/backend`, `npm test -- __tests__/unit` runs database-free unit tests. Full `npm test` and `npm run test:watch` require MongoDB and JWT configuration.
+From `CRM/backend`, `npm test -- __tests__/unit` runs database-free unit tests. Full `npm test` and `npm run test:watch` require a disposable MongoDB replica set.
 
-**Integration tests delete data and drop their connected database.** Override `DATABASE` with an explicit disposable local database, for example `mongodb://127.0.0.1:27017/crm-test`. The helper's Atlas-specific string replacement does not isolate a local development URI and does not safely rename an Atlas URI that already includes a database name. Follow the [root test setup](../README.md#-testing) for PowerShell and Bash commands before running the full suite.
+**Integration tests delete their disposable database.** Set `TEST_DATABASE=mongodb://127.0.0.1:27017/crm-test?replicaSet=rs0` explicitly before `npm test`. Only local `crm-test` URIs are accepted; application `DATABASE` is never used. JWT settings are supplied by the helper. Run `npm test -- __tests__/unit` without MongoDB. See the [root test setup](../README.md#-testing) for host access to Compose MongoDB and CI details.
 
-`npm run format:check` checks formatting without writing; `npm run format` rewrites files. There is no backend lint script or installed ESLint. Install dependencies in `backend/` even if root dependencies are present.
+## Database and origin configuration
+
+Registration commits company and owner in a single MongoDB transaction. Use an Atlas replica set or a local replica set; standalone MongoDB returns 503 for registration without creating either record. Existing login/CRUD contracts remain unchanged. Verify the deployed database supports transactions before merging/deploying. Compose initializes `rs0` automatically without deleting existing data. Back up any existing volume before upgrading its MongoDB version.
+
+For a native disposable development database, start `mongod --replSet rs0 --bind_ip 127.0.0.1 --dbpath <local-data-directory>`, then run `mongosh --eval 'rs.initiate()'`. Wait for `db.hello().isWritablePrimary` before registering. Use the replica set's advertised hostname in your URI. Do not expose this unauthenticated development replica set publicly.
+
+| Variable                           | Purpose / safe example                                                                         |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `NODE_ENV`                         | `development` locally, `production` on deployed servers                                        |
+| `PORT`                             | Standalone listener, `3000`                                                                    |
+| `DATABASE`                         | Application URI, `mongodb://127.0.0.1:27017/crm?replicaSet=rs0`                                |
+| `DATABASE_PASSWORD`                | Optional replacement for `<db_password>` in an Atlas URI; URL-encode reserved characters       |
+| `JWT_SECRET`                       | Set your own random secret, e.g. output of `openssl rand -hex 32`; never commit it             |
+| `EXPIRES_IN`                       | JWT lifetime, `90d`                                                                            |
+| `JWT_COOKIE_EXPIRES_IN`            | Cookie lifetime in days, `90`                                                                  |
+| `FRONTEND_URL`                     | Exact trusted frontend origin and password reset destination, `http://localhost:5173` locally  |
+| `CORS_ORIGINS`                     | Optional comma-separated exact additional origins, e.g. `https://specific-preview.example.com` |
+| `EMAIL_HOST`, `EMAIL_PORT`         | SMTP host/port, `smtp.example.com`, `587`                                                      |
+| `EMAIL_USERNAME`, `EMAIL_PASSWORD` | SMTP account credentials; certificate verification is enabled                                  |
+| `TEST_DATABASE`                    | Tests only: local disposable database named `crm-test`; never derived from `DATABASE`          |
+
+CORS trusts localhost port 5173, both existing repository demo origins (`https://crm-c7zo.vercel.app` and `https://crm-wine-gamma.vercel.app`), `FRONTEND_URL`, and exact entries in `CORS_ORIGINS`. Include the scheme and port, omit trailing slashes, and list individual Vercel previews explicitly. Requests with no Origin remain supported for API clients. One policy handles normal requests and preflights; credentials are allowed only for these origins.
 
 ## API Endpoints
 
@@ -105,14 +126,16 @@ From `CRM/backend`, `npm test -- __tests__/unit` runs database-free unit tests. 
 
 ### Users (Owner/Admin only)
 
-| Method | Endpoint                     | Description                   |
-| ------ | ---------------------------- | ----------------------------- |
-| GET    | `/api/v1/users`              | List all company users        |
-| GET    | `/api/v1/users/:id`          | Get user by ID                |
-| POST   | `/api/v1/users`              | Create team member            |
-| PATCH  | `/api/v1/users/:id`          | Update user                   |
-| DELETE | `/api/v1/users/:id`          | Deactivate user (soft delete) |
-| PATCH  | `/api/v1/users/:id/activate` | Reactivate user               |
+| Method | Endpoint                     | Description                                           |
+| ------ | ---------------------------- | ----------------------------------------------------- |
+| GET    | `/api/v1/users`              | List all company users                                |
+| GET    | `/api/v1/users/:id`          | Get user by ID                                        |
+| POST   | `/api/v1/users`              | Create team member                                    |
+| PATCH  | `/api/v1/users/:id`          | Update user                                           |
+| DELETE | `/api/v1/users/:id`          | Deactivate user (Owner only; cannot deactivate owner) |
+| PATCH  | `/api/v1/users/:id/activate` | Reactivate user                                       |
+
+Inactive team members are visible to company owners/admins and can be reactivated. Only owners deactivate members; an owner cannot be demoted/deactivated. Admins cannot create, edit, promote, or reactivate admins/owners.
 
 ### Contacts
 
@@ -122,7 +145,7 @@ From `CRM/backend`, `npm test -- __tests__/unit` runs database-free unit tests. 
 | GET    | `/api/v1/contacts/:id`        | Get contact                    |
 | POST   | `/api/v1/contacts`            | Create contact                 |
 | PATCH  | `/api/v1/contacts/:id`        | Update contact                 |
-| DELETE | `/api/v1/contacts/:id`        | Delete contact                 |
+| DELETE | `/api/v1/contacts/:id`        | Delete contact (Owner/Admin)   |
 | PATCH  | `/api/v1/contacts/:id/assign` | Reassign contact (Owner/Admin) |
 
 ### Deals
@@ -167,6 +190,8 @@ From `CRM/backend`, `npm test -- __tests__/unit` runs database-free unit tests. 
 | GET    | `/api/v1/dashboard/pipeline` | Pipeline breakdown by stage              |
 
 ### Query Parameters
+
+All resource endpoints require Bearer authentication and scope data to the current company. Sales reps see their assigned contacts/deals/tasks and their own activities (`performedBy`); managers, admins and owners see their company scope. Related records must exist in the same authorized scope. Supply `relatedTo` and `relatedId` together for task/activity links. Assignment targets must be active company members.
 
 All list endpoints support:
 

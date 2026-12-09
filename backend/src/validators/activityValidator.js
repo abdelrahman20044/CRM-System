@@ -31,7 +31,7 @@ const createActivitySchema = z.object({
     .string()
     .regex(/^[0-9a-fA-F]{24}$/, "Invalid related ID format")
     .optional(),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 // For PATCH — all fields become optional

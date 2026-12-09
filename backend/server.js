@@ -11,7 +11,7 @@ process.on("uncaughtException", (err) => {
 });
 const app = require("./src/app");
 
-if (process.env.NODE_ENV !== "production") {
+if (require.main === module) {
   connectDB().catch((err) => {
     console.log(err);
   });

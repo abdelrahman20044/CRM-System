@@ -1,0 +1,68 @@
+name: Backend CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      TEST_DATABASE: mongodb://127.0.0.1:27017/crm-test?replicaSet=rs0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Start MongoDB replica set
+        run: |
+          docker run -d --name test-mongo -p 27017:27017 mongo:7 --replSet rs0 --bind_ip_all
+          for attempt in $(seq 1 60); do
+            if docker exec test-mongo mongosh --quiet --eval 'db.adminCommand({ping:1})'; then break; fi
+            sleep 1
+          done
+          docker exec test-mongo mongosh --quiet --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"127.0.0.1:27017"}]})'
+          for attempt in $(seq 1 60); do
+            if docker exec test-mongo mongosh --quiet --eval 'if (!db.hello().isWritablePrimary) quit(1)'; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - run: npm ci
+        working-directory: backend
+      - run: npm test
+        working-directory: backend
+      - name: Validate Docker and Compose
+        run: |
+          cp backend/.env.example backend/config.env
+          docker compose config --quiet
+          docker build -t crm-ci-backend ./backend
+          docker rm -fv test-mongo
+          docker compose -p crm-ci up -d --no-build --wait --wait-timeout 90
+          node <<'NODE'
+          const assert = require("node:assert/strict");
+          (async () => {
+            const health = await fetch("http://127.0.0.1:3000/health");
+            assert.equal(health.status, 200);
+            const response = await fetch("http://127.0.0.1:3000/api/v1/auth/register", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                name: "CI Owner", email: "ci-owner@example.com",
+                password: "disposable-ci-password", passwordConfirm: "disposable-ci-password",
+                companyName: "CI Company", companyEmail: "ci-company@example.com",
+                companyAddress: "Test address", companyPhone: "1234567890",
+              }),
+            });
+            assert.equal(response.status, 201);
+            const body = await response.json();
+            assert.ok(body.token);
+            assert.equal(body.data.user.role, "owner");
+            console.log("Compose health and transactional registration passed");
+          })().catch((error) => { console.error(error); process.exitCode = 1; });
+          NODE
+      - name: Clean up disposable containers
+        if: always()
+        run: |
+          test -f backend/config.env || cp backend/.env.example backend/config.env
+          docker compose -p crm-ci down -v
+          docker rm -fv test-mongo 2>/dev/null || true

@@ -1,21 +1,21 @@
 const mongoose = require("mongoose");
-
-let isConnected = false;
+let connecting;
 
 const connectDB = async () => {
-  if (isConnected) {
-    return;
+  if (mongoose.connection.readyState === 1) return;
+  if (!connecting) {
+    connecting = (async () => {
+      if (!process.env.DATABASE) throw new Error("DATABASE is required");
+      const uri = process.env.DATABASE.replace(
+        "<db_password>",
+        process.env.DATABASE_PASSWORD || "",
+      );
+      await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
+    })().finally(() => {
+      connecting = undefined;
+    });
   }
-
-  const DB = process.env.DATABASE.replace("<db_password>", process.env.DATABASE_PASSWORD);
-
-  try {
-    const db = await mongoose.connect(DB);
-    isConnected = db.connections[0].readyState;
-    console.log("DB connection successful");
-  } catch (err) {
-    console.log("DB Connection Error:", err);
-  }
+  return connecting;
 };
 
 module.exports = connectDB;

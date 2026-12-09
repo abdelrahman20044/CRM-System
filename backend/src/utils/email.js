@@ -8,9 +8,6 @@ const sendEmail = async (options) => {
       user: process.env.EMAIL_USERNAME,
       pass: process.env.EMAIL_PASSWORD,
     },
-    tls: {
-      rejectUnauthorized: false, // Accept self-signed certificates
-    },
   });
   const maiOptions = {
     from: "Abdelrahman <mansy@gmail.com>",

@@ -6,19 +6,14 @@ const { promisify } = require("util");
 exports.protect = catchAsync(async (req, res, next) => {
   // 1. Get token from header or cookie
   let token;
-  if (
-    req.headers.authorization &&
-    req.headers.authorization.startsWith("Bearer")
-  ) {
+  if (req.headers.authorization && req.headers.authorization.startsWith("Bearer")) {
     token = req.headers.authorization.split(" ")[1];
   } else if (req.cookies && req.cookies.jwt) {
     token = req.cookies.jwt;
   }
 
   if (!token) {
-    return next(
-      new AppError("You are not logged in. Please log in to get access.", 401),
-    );
+    return next(new AppError("You are not logged in. Please log in to get access.", 401));
   }
 
   // 2. Verify token
@@ -26,17 +21,13 @@ exports.protect = catchAsync(async (req, res, next) => {
 
   // 3. Check if user still exists
   const currentUser = await User.findById(decoded.id).populate("company");
-  if (!currentUser) {
-    return next(
-      new AppError("The user belonging to this token no longer exists.", 401),
-    );
+  if (!currentUser || !currentUser.company) {
+    return next(new AppError("The user belonging to this token no longer exists.", 401));
   }
 
   // 4. Check if user changed password after token was issued
   if (currentUser.changedPasswordAfter(decoded.iat)) {
-    return next(
-      new AppError("User recently changed password. Please log in again.", 401),
-    );
+    return next(new AppError("User recently changed password. Please log in again.", 401));
   }
 
   // 5. Grant access

@@ -4,3 +4,9 @@ config.env
 *.log
 __tests__
 coverage
+
+.env
+.env.*
+config.env.*
+*.pem
+*.key
