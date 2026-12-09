@@ -88,9 +88,11 @@ From `CRM/backend`, `npm test -- __tests__/unit` runs database-free unit tests. 
 
 **Integration tests delete their disposable database.** Set `TEST_DATABASE=mongodb://127.0.0.1:27017/crm-test?replicaSet=rs0` explicitly before `npm test`. Only local `crm-test` URIs are accepted; application `DATABASE` is never used. JWT settings are supplied by the helper. Run `npm test -- __tests__/unit` without MongoDB. See the [root test setup](../README.md#-testing) for host access to Compose MongoDB and CI details.
 
+The full CI suite also runs a standalone MongoDB on loopback port 27018 to verify safe registration rejection and existing-user access. Locally, supply `STANDALONE_TEST_DATABASE=mongodb://127.0.0.1:27018/crm-standalone-test` to run those two tests. The runner requires this exact disposable database name; without the variable, only that standalone-specific suite is skipped. CI always sets both database variables. Password-reset integration tests use `smtp-server` on an ephemeral loopback port and `openssl` to generate a temporary certificate. They never forward mail to an external server or use production SMTP credentials.
+
 ## Database and origin configuration
 
-Registration commits company and owner in a single MongoDB transaction. Use an Atlas replica set or a local replica set; standalone MongoDB returns 503 for registration without creating either record. Existing login/CRUD contracts remain unchanged. Verify the deployed database supports transactions before merging/deploying. Compose initializes `rs0` automatically without deleting existing data. Back up any existing volume before upgrading its MongoDB version.
+Registration checks replica-set/mongos session support before writing, then commits company and owner in a single MongoDB transaction. Use an Atlas replica set or a local replica set; standalone MongoDB returns 503 for registration without creating either record. Existing login/CRUD contracts remain unchanged. Password reset retains its existing API, stores a token hash for ten minutes, and atomically consumes the token with the password update; expired, superseded and replayed tokens are rejected, including concurrent replay. Verify the deployed database supports transactions before merging/deploying. Compose initializes `rs0` automatically without deleting existing data. Back up any existing volume before upgrading its MongoDB version.
 
 For a native disposable development database, start `mongod --replSet rs0 --bind_ip 127.0.0.1 --dbpath <local-data-directory>`, then run `mongosh --eval 'rs.initiate()'`. Wait for `db.hello().isWritablePrimary` before registering. Use the replica set's advertised hostname in your URI. Do not expose this unauthenticated development replica set publicly.
 
@@ -188,6 +190,25 @@ Inactive team members are visible to company owners/admins and can be reactivate
 | ------ | ---------------------------- | ---------------------------------------- |
 | GET    | `/api/v1/dashboard/stats`    | Summary stats (contacts, deals, revenue) |
 | GET    | `/api/v1/dashboard/pipeline` | Pipeline breakdown by stage              |
+
+### Production readiness
+
+Set the backend Vercel project's root directory to `backend` and the frontend project's root directory to `frontend` as in the existing split deployment. Vercel imports `server.js`; direct Node/Docker execution opens its own listener. Configure private backend variables in Vercel and set frontend `VITE_API_URL` to the deployed backend URL including `/api/v1`. The frontend sends Bearer tokens and uses the existing auth response fields and `/reset-password/:token` route. `FRONTEND_URL` must be the frontend origin (no `/api/v1`) so password-reset emails open the right application; list any additional preview origins explicitly in `CORS_ORIGINS`.
+
+Before changing production, confirm the database's actual topology and session support with a read-only check in an authorized MongoDB session:
+
+```javascript
+const hello = db.hello();
+printjson({
+  version: db.version(),
+  replicaSet: Boolean(hello.setName),
+  mongos: hello.msg === "isdbgrid",
+  maxWireVersion: hello.maxWireVersion,
+  logicalSessionTimeoutMinutes: hello.logicalSessionTimeoutMinutes,
+});
+```
+
+Share only these fields when requesting support; do not share connection strings, passwords, host lists or customer records. A successful API health check establishes connectivity, not transaction support. Verify private Vercel variables and production SMTP delivery separately using an authorized account. An isolated SMTP test verifies application behavior and certificate rejection but does not prove a production provider will accept the configured sender. Never disable TLS certificate verification to repair mail delivery.
 
 ### Query Parameters
 

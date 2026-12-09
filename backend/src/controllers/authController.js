@@ -33,6 +33,15 @@ const createSendToken = (user, statusCode, res) => {
 };
 
 exports.register = catchAsync(async (req, res, next) => {
+  // Check topology before writes: newer drivers may rewrite standalone errors
+  // without retaining MongoDB's transaction error code.
+  const topology = await mongoose.connection.db.admin().command({ hello: 1 });
+  if (
+    (!topology.setName && topology.msg !== "isdbgrid") ||
+    topology.logicalSessionTimeoutMinutes == null
+  ) {
+    throw new AppError("Registration requires a MongoDB replica set", 503);
+  }
   let user;
   const session = await mongoose.startSession();
   try {
@@ -124,7 +133,20 @@ exports.resetPassword = catchAsync(async (req, res, next) => {
   user.passwordConfirm = req.body.passwordConfirm;
   user.passwordResetToken = undefined;
   user.passwordResetExpires = undefined;
-  await user.save();
+  // Keep validation/hash hooks, but consume the token with the same atomic
+  // document update as the password change. Concurrent/replayed requests lose.
+  user.$where = {
+    passwordResetToken: HashedToken,
+    $expr: { $gt: ["$passwordResetExpires", "$$NOW"] },
+  };
+  try {
+    await user.save();
+  } catch (err) {
+    if (err.name === "DocumentNotFoundError") {
+      throw new AppError("Token invalid or expired", 400);
+    }
+    throw err;
+  }
   createSendToken(user, 200, res);
 });
 exports.me = catchAsync((req, res, next) => {
