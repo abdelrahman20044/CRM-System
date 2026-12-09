@@ -69,18 +69,18 @@ userSchema.pre("save", async function () {
 });
 userSchema.pre("save", async function () {
   if (!this.isModified("password") || this.isNew) return;
-  this.passwordChangedAt = Date.now() - 1000;
+  this.passwordChangedAt = Date.now();
 });
 userSchema.methods.correctPassword = async (candidatePassword, userPassword) => {
   return await bcrypt.compare(candidatePassword, userPassword);
 };
-userSchema.methods.changedPasswordAfter = function (jwtExpire) {
-  if (this.passwordChangedAt) {
-    const changedTimestamp = parseInt(this.passwordChangedAt.getTime() / 1000, 10);
-
-    return jwtExpire < changedTimestamp;
-  }
-  return false;
+userSchema.methods.changedPasswordAfter = function (issuedAt, passwordState) {
+  if (!this.passwordChangedAt) return false;
+  const changedAt = this.passwordChangedAt.getTime();
+  if (passwordState !== undefined) return passwordState !== changedAt;
+  // Continue accepting legacy JWTs, but revoke ones issued before a change,
+  // including in the same second. New JWTs carry exact password state above.
+  return issuedAt < Math.ceil(changedAt / 1000);
 };
 userSchema.methods.createPasswordToken = function () {
   const resetToken = crypto.randomBytes(32).toString("hex");

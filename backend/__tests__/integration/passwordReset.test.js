@@ -181,3 +181,65 @@ test("a reset token can be consumed only once under concurrent requests", async 
   ]);
   expect(responses.map((res) => res.status).sort()).toEqual([200, 400]);
 });
+
+test("reset invalidates a token issued immediately before the password change", async () => {
+  const clock = jest.spyOn(Date, "now").mockReturnValue(Math.floor(Date.now() / 1000) * 1000 + 500);
+  try {
+    const login = await request(app)
+      .post("/api/v1/auth/login")
+      .send({ email: owner.email, password });
+    expect(login.status).toBe(200);
+    await requestReset();
+    const changed = await reset(lastToken());
+    expect(changed.status).toBe(200);
+    expect(
+      (await request(app).get("/api/v1/auth/me").set("Authorization", `Bearer ${login.body.token}`))
+        .status,
+    ).toBe(401);
+    expect(
+      (
+        await request(app)
+          .get("/api/v1/auth/me")
+          .set("Authorization", `Bearer ${changed.body.token}`)
+      ).status,
+    ).toBe(200);
+  } finally {
+    clock.mockRestore();
+  }
+});
+
+test("password updates revoke same-second and legacy JWTs while the replacement token works", async () => {
+  const clock = jest.spyOn(Date, "now").mockReturnValue(Math.floor(Date.now() / 1000) * 1000 + 500);
+  try {
+    const login = await request(app)
+      .post("/api/v1/auth/login")
+      .send({ email: owner.email, password });
+    const legacy = jwt.sign({ id: owner._id }, process.env.JWT_SECRET);
+    expect(
+      (await request(app).get("/api/v1/auth/me").set("Authorization", `Bearer ${legacy}`)).status,
+    ).toBe(200);
+    const changed = await request(app)
+      .patch("/api/v1/auth/updatePassword")
+      .set("Authorization", `Bearer ${login.body.token}`)
+      .send({
+        passwordCurrent: password,
+        password: "new-update-password",
+        passwordConfirm: "new-update-password",
+      });
+    expect(changed.status).toBe(200);
+    for (const token of [login.body.token, legacy]) {
+      expect(
+        (await request(app).get("/api/v1/auth/me").set("Authorization", `Bearer ${token}`)).status,
+      ).toBe(401);
+    }
+    expect(
+      (
+        await request(app)
+          .get("/api/v1/auth/me")
+          .set("Authorization", `Bearer ${changed.body.token}`)
+      ).status,
+    ).toBe(200);
+  } finally {
+    clock.mockRestore();
+  }
+});

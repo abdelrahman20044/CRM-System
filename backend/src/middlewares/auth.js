@@ -26,7 +26,7 @@ exports.protect = catchAsync(async (req, res, next) => {
   }
 
   // 4. Check if user changed password after token was issued
-  if (currentUser.changedPasswordAfter(decoded.iat)) {
+  if (currentUser.changedPasswordAfter(decoded.iat, decoded.pwdChangedAt)) {
     return next(new AppError("User recently changed password. Please log in again.", 401));
   }
 

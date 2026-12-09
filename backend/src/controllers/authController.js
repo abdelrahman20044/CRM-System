@@ -7,13 +7,21 @@ const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 const sendEmail = require("./../utils/email");
 
-const signToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET, {
-    expiresIn: process.env.EXPIRES_IN,
-  });
+const signToken = (user) => {
+  return jwt.sign(
+    {
+      id: user._id,
+      // Millisecond password state distinguishes tokens issued in the same second.
+      pwdChangedAt: user.passwordChangedAt?.getTime() || 0,
+    },
+    process.env.JWT_SECRET,
+    {
+      expiresIn: process.env.EXPIRES_IN,
+    },
+  );
 };
 const createSendToken = (user, statusCode, res) => {
-  const token = signToken(user._id);
+  const token = signToken(user);
   res.cookie("jwt", token, {
     expires: new Date(Date.now() + Number(process.env.JWT_COOKIE_EXPIRES_IN) * 86400000),
     httpOnly: true,
