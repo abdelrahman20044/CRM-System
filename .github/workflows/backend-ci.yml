@@ -14,10 +14,10 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: backend/package-lock.json
+          cache-dependency-path: package-lock.json
       - name: Start MongoDB replica set
         run: |
-          docker run -d --name test-mongo -p 27017:27017 mongo:7 --replSet rs0 --bind_ip_all
+          docker run -d --name test-mongo -p 127.0.0.1:27017:27017 mongo:7 --replSet rs0 --bind_ip_all
           for attempt in $(seq 1 60); do
             if docker exec test-mongo mongosh --quiet --eval 'db.adminCommand({ping:1})'; then break; fi
             sleep 1
@@ -30,21 +30,19 @@ jobs:
           exit 1
       - name: Start standalone MongoDB compatibility fixture
         run: |
-          docker run -d --name standalone-mongo -p 27018:27017 mongo:7 --bind_ip_all
+          docker run -d --name standalone-mongo -p 127.0.0.1:27018:27017 mongo:7 --bind_ip_all
           for attempt in $(seq 1 60); do
             if docker exec standalone-mongo mongosh --quiet --eval 'db.adminCommand({ping:1})'; then exit 0; fi
             sleep 1
           done
           exit 1
       - run: npm ci
-        working-directory: backend
       - run: npm test
-        working-directory: backend
       - name: Validate Docker and Compose
         run: |
-          cp backend/.env.example backend/config.env
+          cp .env.example config.env
           docker compose config --quiet
-          docker build -t crm-ci-backend ./backend
+          docker compose -p crm-ci build
           docker rm -fv test-mongo standalone-mongo
           docker compose -p crm-ci up -d --no-build --wait --wait-timeout 90
           node <<'NODE'
@@ -90,6 +88,6 @@ jobs:
       - name: Clean up disposable containers
         if: always()
         run: |
-          test -f backend/config.env || cp backend/.env.example backend/config.env
+          test -f config.env || cp .env.example config.env
           docker compose -p crm-ci down -v
           docker rm -fv test-mongo standalone-mongo 2>/dev/null || true

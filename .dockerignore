@@ -1,6 +1,7 @@
 node_modules
 .git
 config.env
+config.*.env
 *.log
 __tests__
 coverage
@@ -10,3 +11,5 @@ coverage
 config.env.*
 *.pem
 *.key
+*.p12
+*.pfx

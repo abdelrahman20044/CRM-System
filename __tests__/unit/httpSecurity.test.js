@@ -7,22 +7,20 @@ const app = require("../../src/app");
 afterEach(() => {
   jest.clearAllMocks();
   delete process.env.CORS_ORIGINS;
+  delete process.env.FRONTEND_URL;
 });
-test.each([
-  "https://crm-wine-gamma.vercel.app",
-  "https://crm-c7zo.vercel.app",
-  "http://localhost:5173",
-])("allows trusted origin %s", async (origin) => {
+test("allows the local browser client", async () => {
+  const origin = "http://localhost:5173";
   const res = await request(app).get("/health").set("Origin", origin);
   expect(res.status).toBe(200);
   expect(res.headers["access-control-allow-origin"]).toBe(origin);
   expect(res.headers["access-control-allow-credentials"]).toBe("true");
 });
-test("allows explicitly configured previews and FRONTEND_URL", async () => {
-  process.env.CORS_ORIGINS = "https://specific-preview.vercel.app, https://team.example.com";
+test("allows explicitly configured browser origins", async () => {
+  process.env.CORS_ORIGINS = "https://preview.example.com, https://team.example.com";
   process.env.FRONTEND_URL = "https://frontend.example.com";
   for (const origin of [
-    "https://specific-preview.vercel.app",
+    "https://preview.example.com",
     "https://team.example.com",
     process.env.FRONTEND_URL,
   ]) {
@@ -32,11 +30,11 @@ test("allows explicitly configured previews and FRONTEND_URL", async () => {
       ],
     ).toBe(origin);
   }
-  delete process.env.FRONTEND_URL;
 });
-test.each(["https://attacker.vercel.app", "https://crm-wine-gamma.vercel.app.evil.com", "null"])(
+test.each(["https://unlisted.example.com", "https://team.example.com.other.test", "null"])(
   "rejects untrusted %s for requests and preflights",
   async (origin) => {
+    process.env.CORS_ORIGINS = "https://team.example.com";
     for (const method of ["get", "options"]) {
       const res = await request(app)
         [method]("/health")

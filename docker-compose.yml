@@ -1,10 +1,10 @@
 services:
   backend:
-    build: ./backend
+    build: .
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     env_file:
-      - ./backend/config.env
+      - ./config.env
     environment:
       NODE_ENV: production
       DATABASE: mongodb://mongo:27017/crm?replicaSet=rs0

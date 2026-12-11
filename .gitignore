@@ -1,4 +1,4 @@
-# Dependencies at the root and in each application
+# Dependencies
 node_modules/
 
 # Local environment and private key files; keep placeholder templates versioned
@@ -7,6 +7,7 @@ node_modules/
 !.env.example
 !.env.*.example
 config.env
+config.env.*
 config.*.env
 *.pem
 *.key
@@ -23,12 +24,8 @@ pnpm-debug.log*
 coverage/
 .nyc_output/
 dist/
-dist-ssr/
 build/
-.vite/
 .cache/
-.vercel/
-*.tsbuildinfo
 
 # Operating system metadata
 .DS_Store

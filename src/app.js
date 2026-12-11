@@ -60,9 +60,6 @@ app.use(
   }),
 );
 
-// Serving static files
-app.use(express.static(`${__dirname}/public`));
-
 // Route handlers
 
 app.get("/", (req, res) => {

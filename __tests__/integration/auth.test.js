@@ -148,6 +148,17 @@ describe("GET /api/v1/auth/me", () => {
     expect(res.body.data.user.email).toBe("test@example.com");
   });
 
+  test("should authenticate with the JWT cookie issued at registration", async () => {
+    const client = request.agent(app);
+    const registration = await client.post("/api/v1/auth/register").send(validData);
+    expect(registration.statusCode).toBe(201);
+    expect(registration.headers["set-cookie"][0]).toMatch(/HttpOnly; SameSite=Lax/);
+
+    const res = await client.get("/api/v1/auth/me");
+    expect(res.statusCode).toBe(200);
+    expect(res.body.data.user.email).toBe("test@example.com");
+  });
+
   test("should return 401 with an invalid token", async () => {
     const res = await request(app)
       .get("/api/v1/auth/me")
