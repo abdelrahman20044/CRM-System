@@ -3,6 +3,15 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan retained history with redacted output
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.24.3 git --redact --log-opts="--all" /repo
   audit:
     runs-on: ubuntu-latest
     steps:
@@ -66,6 +75,15 @@ jobs:
           cat watch.log
           exit 1
       - run: npm run coverage
+      - name: Verify migration, demo reruns and query plans
+        run: |
+          export NODE_ENV=development DATABASE='mongodb://127.0.0.1:27017/crm-demo?replicaSet=rs0'
+          export SEED_PASSWORD="$(openssl rand -hex 24)"
+          npm run migrate:contacts
+          npm run migrate:contacts
+          npm run seed
+          npm run seed
+          npm run explain
       - name: Validate Docker and Compose
         run: |
           cp .env.example config.env

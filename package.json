@@ -11,7 +11,8 @@
     "format:check": "prettier --check .",
     "coverage": "npm test -- --coverage",
     "migrate:contacts": "node scripts/migrateContacts.js",
-    "seed": "node scripts/seed.js"
+    "seed": "node scripts/seed.js",
+    "explain": "node scripts/explain.js"
   },
   "keywords": [],
   "author": "",
