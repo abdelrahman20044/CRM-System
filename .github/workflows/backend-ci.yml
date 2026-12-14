@@ -6,8 +6,8 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
@@ -23,8 +23,8 @@ jobs:
       TEST_DATABASE: mongodb://127.0.0.1:27017/crm-test?replicaSet=rs0
       STANDALONE_TEST_DATABASE: mongodb://127.0.0.1:27018/crm-standalone-test
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
@@ -52,6 +52,19 @@ jobs:
           exit 1
       - run: npm ci --engine-strict
       - run: npm ls glob minimatch test-exclude
+      - name: Verify nodemon watch and restart
+        run: |
+          mkdir "$RUNNER_TEMP/watch"
+          cd "$RUNNER_TEMP/watch"
+          echo 'console.log("ready")' > example.js
+          "$GITHUB_WORKSPACE/node_modules/.bin/nodemon" example.js > watch.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          sleep 3
+          echo 'console.log("reloaded")' > example.js
+          for i in {1..15}; do grep -qx reloaded watch.log && exit 0; sleep 1; done
+          cat watch.log
+          exit 1
       - run: npm run coverage
       - name: Validate Docker and Compose
         run: |
