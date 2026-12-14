@@ -13,10 +13,10 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
       - name: Audit production dependencies
-        run: npm audit --omit=dev --audit-level=high
+        run: npm audit --omit=dev
       - name: Audit all dependencies
         if: ${{ !cancelled() }}
-        run: npm audit --audit-level=high
+        run: npm audit
   test:
     runs-on: ubuntu-latest
     env:
@@ -50,11 +50,13 @@ jobs:
             sleep 1
           done
           exit 1
-      - run: npm ci
-      - run: npm test
+      - run: npm ci --engine-strict
+      - run: npm ls glob minimatch test-exclude
+      - run: npm run coverage
       - name: Validate Docker and Compose
         run: |
           cp .env.example config.env
+          echo "JWT_SECRET=$(openssl rand -hex 32)" >> config.env
           docker compose config --quiet
           docker compose -p crm-ci build
           docker rm -fv test-mongo standalone-mongo
