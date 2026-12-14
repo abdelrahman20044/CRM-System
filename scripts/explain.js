@@ -85,12 +85,17 @@ function plan(node) {
     (node.inputStage ? ">" + plan(node.inputStage) : "")
   );
 }
-async function compare(Model, filter, key, reports = false) {
+async function compare(Model, filter, reports = false) {
   const collection = Model.collection;
   const db = mongoose.connection.db;
   const size = async () => (await db.command({ collStats: collection.name })).totalIndexSize;
+  // Reproduce the original indexes only inside this random benchmark database.
+  const name = "rep_list";
+  const key = (await collection.indexes()).find((i) => i.name === name).key;
+  await collection.dropIndex(name);
+  if (Model === Deal) await collection.createIndex({ company: 1, assignedTo: 1, createdAt: -1 });
+  if (Model === Task) await collection.createIndex({ company: 1, assignedTo: 1, status: 1 });
   const before = await size();
-  const name = "candidate";
   for (const phase of ["before", "after"]) {
     if (phase === "after") await collection.createIndex(key, { name });
     const queries = { list: [{ $match: filter }, { $sort: sort }, { $limit: 25 }] };
@@ -136,19 +141,10 @@ async function run() {
   try {
     await require("../src/config/indexes").ready();
     await populate();
-    const key = { company: 1, assignedTo: 1, ...sort };
-    await compare(Contact, target, key);
-    await compare(Deal, { ...target, archivedAt: null }, key, true);
-    await compare(
-      Task,
-      { ...target, status: "pending" },
-      { company: 1, assignedTo: 1, status: 1, ...sort },
-    );
-    await compare(
-      Activity,
-      { company: target.company, performedBy: target.assignedTo },
-      { company: 1, performedBy: 1, ...sort },
-    );
+    await compare(Contact, target);
+    await compare(Deal, { ...target, archivedAt: null }, true);
+    await compare(Task, { ...target, status: "pending" });
+    await compare(Activity, { company: target.company, performedBy: target.assignedTo });
   } finally {
     await mongoose.connection.dropDatabase();
   }

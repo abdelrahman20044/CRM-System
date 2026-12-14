@@ -71,12 +71,17 @@ exports.createDeal = catchAsync(async (req, res) => {
   res.status(201).json({ status: "success", data: { deal } });
 });
 exports.getDealHistory = catchAsync(async (req, res) => {
+  if (Object.keys(req.query).some((k) => !["page", "limit"].includes(k)))
+    throw new AppError("History supports only page and limit", 400);
+  const { skip, limit } = APIFeatures.pagination(req.query);
   const history = await transaction(async (session) => {
     const deal = await Deal.findOne(dealFilter(req, req.params.id)).session(session);
     if (!deal) throw new AppError("Deal not found", 404);
-    if (deal.stageSequence == null) return [baseline(deal)];
+    if (deal.stageSequence == null) return skip ? [] : [baseline(deal)];
     return History.find({ company: deal.company, deal: deal._id })
       .sort("sequence")
+      .skip(skip)
+      .limit(limit)
       .session(session);
   });
   res.json({ status: "success", results: history.length, data: { history } });
@@ -123,9 +128,11 @@ exports.assignDeal = catchAsync(async (req, res) => {
       dealFilter(req, req.params.id),
       { assignedTo: req.body.assignedTo },
       { new: true, runValidators: true, session },
-    )
-      .populate(memberView(req))
-      .populate(contactView(req));
+    );
+    if (current) {
+      await current.populate({ ...memberView(req), options: { session } });
+      await current.populate({ ...contactView(req), options: { session } });
+    }
     if (!current) throw new AppError("Deal not found", 404);
     return current;
   });

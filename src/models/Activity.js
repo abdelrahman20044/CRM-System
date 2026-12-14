@@ -64,6 +64,7 @@ const activitySchema = new mongoose.Schema(
   { timestamps: true },
 );
 
+activitySchema.index({ company: 1, performedBy: 1, createdAt: -1, _id: 1 }, { name: "rep_list" });
 activitySchema.index({ company: 1, createdAt: -1 });
 activitySchema.index({ company: 1, type: 1, createdAt: -1 });
 activitySchema.index({ company: 1, relatedTo: 1, relatedId: 1 });

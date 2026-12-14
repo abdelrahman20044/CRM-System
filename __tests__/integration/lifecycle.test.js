@@ -95,6 +95,9 @@ test("concurrent duplicate transitions, no-op, terminal guard and reopening", as
   const competing = await Promise.all([stage("won"), stage("lost")]);
   expect(competing.map((r) => r.status).sort()).toEqual([200, 409]);
   const history = (await api("get", path + "/history")).body.data.history;
+  const page = await api("get", path + "/history?page=2&limit=1").expect(200);
+  expect(page.body.data.history).toEqual([history[1]]);
+  await api("get", path + "/history?limit=101").expect(400);
   expect(history.map((e) => e.sequence)).toEqual([0, 1, 2, 3]);
   expect(history.map((e) => e.previousStage)).toEqual([null, "lead", "won", "proposal"]);
   expect(history.every((e) => e.actor === owner.data.user._id && e.occurredAt)).toBe(true);
@@ -227,4 +230,74 @@ test("cohort reporting separates currencies, cycles, reopened deals and overdue 
   expect((await get("stats?to=" + encodeURIComponent(deal.createdAt))).totalDeals).toBe(0);
   expect((await get("stats?from=" + encodeURIComponent(deal.createdAt))).totalDeals).toBe(5);
   await api("get", "dashboard/stats?from=2024-02-01&to=2024-01-01").expect(400);
+});
+
+test("concurrent task edits cannot switch directly between two terminal outcomes", async () => {
+  const { task } = await create("tasks", { title: "Concurrent" });
+  const path = "tasks/" + task._id;
+  const results = await Promise.all([
+    patch(path, { status: "completed" }),
+    patch(path + "/status", { status: "canceled" }),
+  ]);
+  expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+  const saved = (await api("get", path)).body.data.task;
+  expect(Boolean(saved.completedAt)).toBe(saved.status === "completed");
+});
+test("archive retains events and prevents new links and orphaned contact references", async () => {
+  const { contact } = await create("contacts", { name: "Archive" });
+  const { deal } = await create("deals", { title: "Closed", contact: contact._id, stage: "won" });
+  await api("delete", "deals/" + deal._id).expect(204);
+  await api("get", "deals/" + deal._id + "/history").expect(404);
+  expect(await History.countDocuments({ deal: deal._id })).toBe(1);
+  await api("post", "activities")
+    .send({ type: "note", title: "Archive", relatedTo: "Deal", relatedId: deal._id })
+    .expect(400);
+  await api("delete", "contacts/" + contact._id).expect(409);
+});
+test("corrupt cross-company reference cannot populate a contact", async () => {
+  const foreign = await api("post", "contacts", other.token).send({ name: "Foreign" }).expect(201);
+  const deal = await makeDeal();
+  await Deal.updateOne({ _id: deal._id }, { contact: foreign.body.data.contact._id });
+  const response = await api("get", "deals/" + deal._id).expect(200);
+  expect(response.body.data.deal.contact).toBeNull();
+});
+test("role promotion and admin edit serialize at the target", async () => {
+  const member = async (role) =>
+    (
+      await create("users", {
+        name: role,
+        email: role + "@example.test",
+        password: "fixture-only",
+        passwordConfirm: "fixture-only",
+        role,
+      })
+    ).user;
+  const admin = await member("admin"),
+    target = await member("manager");
+  const token = (
+    await request(app)
+      .post("/api/v1/auth/login")
+      .send({ email: admin.email, password: "fixture-only" })
+  ).body.token;
+  const path = "users/" + target._id;
+  const [promote, edit] = await Promise.all([
+    patch(path, { role: "admin" }),
+    api("patch", path, token).send({ role: "sales_rep" }),
+  ]);
+  expect(promote.status).toBe(200);
+  expect([200, 403]).toContain(edit.status);
+  expect((await api("get", path)).body.data.user.role).toBe("admin");
+  await api("patch", path, token).send({ role: "manager" }).expect(403);
+});
+test("deactivation serializes with assignment and bars subsequent assignment", async () => {
+  const deal = await makeDeal();
+  const assign = () => patch("deals/" + deal._id + "/assign", { assignedTo: rep._id });
+  const [assignment, disable] = await Promise.all([assign(), api("delete", "users/" + rep._id)]);
+  expect(disable.status).toBe(204);
+  expect([200, 404]).toContain(assignment.status);
+  const current = await Deal.findById(deal._id);
+  expect(String(current.assignedTo)).toBe(
+    assignment.status === 200 ? rep._id : owner.data.user._id,
+  );
+  await assign().expect(404);
 });

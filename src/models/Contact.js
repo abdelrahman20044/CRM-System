@@ -44,6 +44,7 @@ const contactSchema = new mongoose.Schema(
 );
 
 // unique per company (only when email exists)
+contactSchema.index({ company: 1, assignedTo: 1, createdAt: -1, _id: 1 }, { name: "rep_list" });
 contactSchema.index({ company: 1, email: 1 }, require("../config/emailIndex").emailIndex);
 
 contactSchema.index({ company: 1, createdAt: -1 });

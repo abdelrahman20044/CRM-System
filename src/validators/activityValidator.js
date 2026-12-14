@@ -20,8 +20,7 @@ const createActivitySchema = z.object({
     .string()
     .trim()
     .min(1, "Activity title is required")
-    .max(200, "Activity title must be at most 200 characters")
-    .trim(),
+    .max(200, "Activity title must be at most 200 characters"),
   description: z
     .string()
     .max(2000, "Description must be at most 2000 characters")

@@ -5,8 +5,7 @@ const createDealSchema = z.object({
     .string()
     .trim()
     .min(1, "Deal title is required")
-    .max(120, "Deal title must be at most 120 characters")
-    .trim(),
+    .max(120, "Deal title must be at most 120 characters"),
   value: z.number().min(0).max(9999999999999.99).multipleOf(0.01).optional(),
   currency: z
     .string()

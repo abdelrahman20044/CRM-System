@@ -53,6 +53,11 @@ function integer(value, fallback, max) {
   if (typeof value !== "string" || !/^[1-9]\d*$/.test(value) || Number(value) > max) invalid();
   return Number(value);
 }
+function pagination(query) {
+  const page = integer(query.page, 1, 1000),
+    limit = integer(query.limit, 100, 100);
+  return { skip: (page - 1) * limit, limit };
+}
 class ApiFeatures {
   constructor(query, queryString) {
     this.query = query;
@@ -101,10 +106,10 @@ class ApiFeatures {
     return this;
   }
   paginate() {
-    const page = integer(this.queryString.page, 1, 1000),
-      limit = integer(this.queryString.limit, 100, 100);
-    this.query = this.query.skip((page - 1) * limit).limit(limit);
+    const { skip, limit } = pagination(this.queryString);
+    this.query = this.query.skip(skip).limit(limit);
     return this;
   }
 }
 module.exports = ApiFeatures;
+module.exports.pagination = pagination;
