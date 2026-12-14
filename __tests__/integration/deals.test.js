@@ -20,18 +20,16 @@ afterAll(async () => {
 
 // ── Helper: register user, create contact, return { token, contactId } ──
 const setupUserAndContact = async () => {
-  const registerRes = await request(app)
-    .post("/api/v1/auth/register")
-    .send({
-      name: "Test Owner",
-      email: "owner@test.com",
-      password: "password123",
-      passwordConfirm: "password123",
-      companyName: "Test Company",
-      companyAddress: "123 Test Street",
-      companyEmail: "company@test.com",
-      companyPhone: "1234567890",
-    });
+  const registerRes = await request(app).post("/api/v1/auth/register").send({
+    name: "Test Owner",
+    email: "owner@test.com",
+    password: "password123",
+    passwordConfirm: "password123",
+    companyName: "Test Company",
+    companyAddress: "123 Test Street",
+    companyEmail: "company@test.com",
+    companyPhone: "1234567890",
+  });
 
   const token = registerRes.body.token;
 
@@ -64,9 +62,7 @@ describe("GET /api/v1/deals", () => {
   test("should return empty deals array for new user", async () => {
     const { token } = await setupUserAndContact();
 
-    const res = await request(app)
-      .get("/api/v1/deals")
-      .set("Authorization", `Bearer ${token}`);
+    const res = await request(app).get("/api/v1/deals").set("Authorization", `Bearer ${token}`);
 
     expect(res.statusCode).toBe(200);
     expect(res.body.data.deals).toEqual([]);
@@ -197,8 +193,12 @@ describe("PATCH /api/v1/deals/:id", () => {
       .set("Authorization", `Bearer ${token}`)
       .send({ stage: "won" });
 
-    // Stage should still be "lead" (default) since updateDeal deletes req.body.stage
-    expect(res.body.data.deal.stage).toBe("lead");
+    expect(res.status).toBe(400);
+    const after = await request(app)
+      .get(`/api/v1/deals/${dealId}`)
+      .set("Authorization", `Bearer ${token}`)
+      .expect(200);
+    expect(after.body.data.deal.stage).toBe("lead");
   });
 });
 

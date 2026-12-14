@@ -47,6 +47,20 @@ if (process.env.NODE_ENV !== "test") {
 // Body parser
 app.use(express.json({ limit: "10kb" }));
 
+// Reject ambiguous parameters before sanitizers or hpp can silently alter them.
+app.use((req, res, next) => {
+  const names = new Set();
+  for (const [key] of new URLSearchParams(req.originalUrl.split("?").slice(1).join("?"))) {
+    if (
+      names.has(key) ||
+      !/^\w+(?:\[(gt|gte|lt|lte)\])?$/.test(key) ||
+      ["__proto__", "constructor", "prototype"].includes(key.split("[")[0])
+    )
+      return next(new AppError("Invalid query parameters", 400));
+    names.add(key);
+  }
+  next();
+});
 // Data sanitization against NoSQL query injection
 app.use(mongoSanitize());
 

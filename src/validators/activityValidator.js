@@ -18,6 +18,7 @@ const createActivitySchema = z.object({
   ),
   title: z
     .string()
+    .trim()
     .min(1, "Activity title is required")
     .max(200, "Activity title must be at most 200 characters")
     .trim(),
@@ -35,7 +36,7 @@ const createActivitySchema = z.object({
 });
 
 // For PATCH — all fields become optional
-const updateActivitySchema = createActivitySchema.partial();
+const updateActivitySchema = createActivitySchema.partial().strict();
 
 module.exports = {
   createActivitySchema,

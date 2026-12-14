@@ -8,10 +8,6 @@ const buildFilter = require("../utils/buildfilter");
 exports.getAllActivities = catchAsync(async (req, res, next) => {
   const query = buildFilter(req, undefined, "performedBy");
 
-  // Optional: filter by related entity  ?relatedTo=Deal&relatedId=664a...
-  if (req.query.relatedTo) query.relatedTo = req.query.relatedTo;
-  if (req.query.relatedId) query.relatedId = req.query.relatedId;
-
   const features = new APIFeatures(Activity.find(query), req.query)
     .filter()
     .sort()

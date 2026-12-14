@@ -19,18 +19,16 @@ afterAll(async () => {
 
 // ── Helper: register user and return token ──
 const createUserAndGetToken = async () => {
-  const res = await request(app)
-    .post("/api/v1/auth/register")
-    .send({
-      name: "Test Owner",
-      email: "owner@test.com",
-      password: "password123",
-      passwordConfirm: "password123",
-      companyName: "Test Company",
-      companyAddress: "123 Test Street",
-      companyEmail: "company@test.com",
-      companyPhone: "1234567890",
-    });
+  const res = await request(app).post("/api/v1/auth/register").send({
+    name: "Test Owner",
+    email: "owner@test.com",
+    password: "password123",
+    passwordConfirm: "password123",
+    companyName: "Test Company",
+    companyAddress: "123 Test Street",
+    companyEmail: "company@test.com",
+    companyPhone: "1234567890",
+  });
 
   return res.body.token;
 };
@@ -54,9 +52,7 @@ describe("GET /api/v1/tasks", () => {
   test("should return empty tasks array for new user", async () => {
     const token = await createUserAndGetToken();
 
-    const res = await request(app)
-      .get("/api/v1/tasks")
-      .set("Authorization", `Bearer ${token}`);
+    const res = await request(app).get("/api/v1/tasks").set("Authorization", `Bearer ${token}`);
 
     expect(res.statusCode).toBe(200);
     expect(res.body.data.tasks).toEqual([]);
@@ -169,14 +165,20 @@ describe("PATCH /api/v1/tasks/:id", () => {
       .send({ title: "Security Test" });
 
     const taskId = createRes.body.data.task._id;
-    const originalCompany = createRes.body.data.task.company._id || createRes.body.data.task.company;
+    const originalCompany =
+      createRes.body.data.task.company._id || createRes.body.data.task.company;
 
     const res = await request(app)
       .patch(`/api/v1/tasks/${taskId}`)
       .set("Authorization", `Bearer ${token}`)
       .send({ company: "hacked_company_id" });
 
-    const updatedCompany = res.body.data.task.company._id || res.body.data.task.company;
+    expect(res.status).toBe(400);
+    const after = await request(app)
+      .get(`/api/v1/tasks/${taskId}`)
+      .set("Authorization", `Bearer ${token}`)
+      .expect(200);
+    const updatedCompany = after.body.data.task.company._id || after.body.data.task.company;
     expect(updatedCompany).toBe(originalCompany);
   });
 });

@@ -13,6 +13,8 @@ const validate =
       return next(new AppError(messages, 400));
     }
 
+    if (req.method === "PATCH" && source === "body" && !Object.keys(result.data).length)
+      return next(new AppError("Provide at least one writable field", 400));
     // Replace req[source] with ONLY the validated, whitelisted fields
     req[source] = result.data;
     next();
