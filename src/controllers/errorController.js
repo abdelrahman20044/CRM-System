@@ -18,15 +18,6 @@ const handleTokenExpiredError = () => {
   return new AppError("Expired token login again", 401);
 };
 
-const sendErrorDev = (err, res) => {
-  res.status(err.statusCode).json({
-    status: err.status,
-    error: err,
-    message: err.message,
-    stack: err.stack,
-  });
-};
-
 const sendErrorProd = (err, res) => {
   if (err.isOperational) {
     res.status(err.statusCode).json({
@@ -57,10 +48,5 @@ module.exports = (err, req, res, next) => {
   if (err.type === "entity.parse.failed") error = new AppError("Invalid JSON body", 400);
   if (err.type === "entity.too.large") error = new AppError("Request body is too large", 413);
 
-  if (process.env.NODE_ENV !== "development") {
-    sendErrorProd(error, res);
-  } else {
-    // development, test, or any other environment
-    sendErrorDev(error, res);
-  }
+  sendErrorProd(error, res);
 };

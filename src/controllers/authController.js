@@ -11,6 +11,7 @@ const signToken = (user) => {
   return jwt.sign(
     {
       id: user._id,
+      version: user.sessionVersion,
       // Millisecond password state distinguishes tokens issued in the same second.
       pwdChangedAt: user.passwordChangedAt?.getTime() || 0,
     },
@@ -100,12 +101,20 @@ exports.login = catchAsync(async (req, res, next) => {
 });
 exports.forgotPassword = catchAsync(async (req, res, next) => {
   const { email } = req.body;
+  const respond = () =>
+    res
+      .status(200)
+      .json({ status: "success", message: "If recovery is available, check your email." });
+  if (!process.env.EMAIL_USERNAME) return respond();
   const user = await User.findOne({ email });
-  if (!user) {
-    return next(new AppError("There is no user with that email address", 404));
-  }
+  if (!user) return respond();
   const resetToken = user.createPasswordToken();
-  await user.save({ validateBeforeSave: false });
+  const digest = user.passwordResetToken;
+  const result = await User.updateOne(
+    { _id: user._id, email, isActive: true, ...versionFilter(user) },
+    { $set: { passwordResetToken: digest, passwordResetExpires: user.passwordResetExpires } },
+  );
+  if (!result.matchedCount) return respond();
   const frontendURL = process.env.FRONTEND_URL || "http://localhost:5173";
   const resetURL = `${frontendURL}/reset-password/${resetToken}`;
   const message = `Forgot your password? Please reset your password securely by clicking here: \n\n${resetURL}\n\nIf you didn't forget your password, please ignore this email.`;
@@ -115,19 +124,18 @@ exports.forgotPassword = catchAsync(async (req, res, next) => {
       subject: "Your password reset token (valid for 10 minutes)",
       message,
     });
-
-    res.status(200).json({
-      status: "success",
-      message: "Token sent to email!",
-    });
-  } catch (err) {
-    console.log("EMAIL ERROR:", err);
-    ((user.passwordResetToken = undefined), (user.passwordResetExpires = undefined));
-    await user.save({ validateBeforeSave: false });
-
-    return next(new AppError("There was an error sending the email try again later!", 500));
+  } catch {
+    console.warn("Recovery delivery failed");
+    await User.updateOne(
+      { _id: user._id, passwordResetToken: digest },
+      { $unset: { passwordResetToken: 1, passwordResetExpires: 1 } },
+    );
   }
+  return respond();
 });
+function versionFilter(user) {
+  return { sessionVersion: user.sessionVersion || { $in: [0, null] } };
+}
 exports.resetPassword = catchAsync(async (req, res, next) => {
   const HashedToken = crypto.createHash("sha256").update(req.params.token).digest("hex");
   const user = await User.findOne({
@@ -145,6 +153,8 @@ exports.resetPassword = catchAsync(async (req, res, next) => {
   // Keep validation/hash hooks, but consume the token with the same atomic
   // document update as the password change. Concurrent/replayed requests lose.
   user.$where = {
+    isActive: true,
+    ...versionFilter(user),
     passwordResetToken: HashedToken,
     $expr: { $gt: ["$passwordResetExpires", "$$NOW"] },
   };
@@ -170,11 +180,22 @@ exports.me = catchAsync((req, res, next) => {
 exports.updatePassword = catchAsync(async (req, res, next) => {
   const { passwordCurrent, password, passwordConfirm } = req.body;
   const user = await User.findById(req.user.id).select("+password");
-  if (!(await user.correctPassword(passwordCurrent, user.password))) {
+  if (
+    !user ||
+    user.sessionVersion !== req.user.sessionVersion ||
+    !(await user.correctPassword(passwordCurrent, user.password))
+  ) {
     return next(new AppError("Your current password is wrong", 401));
   }
+  user.$where = { password: user.password, isActive: true, ...versionFilter(user) };
   user.password = password;
   user.passwordConfirm = passwordConfirm;
-  await user.save();
+  try {
+    await user.save();
+  } catch (error) {
+    if (error.name === "DocumentNotFoundError")
+      throw new AppError("Credentials changed, log in again", 409);
+    throw error;
+  }
   createSendToken(user, 200, res);
 });

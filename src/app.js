@@ -7,6 +7,7 @@ const xss = require("xss-clean");
 const mongoSanitize = require("express-mongo-sanitize");
 const hpp = require("hpp");
 const app = express();
+app.set("trust proxy", Number(process.env.TRUST_PROXY_HOPS || 0));
 const authRouter = require("./routes/authRoutes");
 const contactRouter = require("./routes/contactRoutes");
 const dealRouter = require("./routes/dealRoutes");
@@ -32,7 +33,7 @@ app.use(helmet());
 
 // Development logging
 if (process.env.NODE_ENV === "development") {
-  app.use(morgan("dev"));
+  app.use(morgan(":method :status :response-time ms"));
 }
 
 // Limiting requests from same API (skip in test environment)
@@ -40,7 +41,7 @@ if (process.env.NODE_ENV !== "test") {
   const limiter = rateLimit({
     max: 300,
     windowMs: 60 * 60 * 1000, // 1 hour
-    message: "Too many requests from this IP, please try again in an hour!",
+    message: { status: "fail", message: "Too many requests" },
   });
   app.use("/api", limiter);
 }
@@ -96,7 +97,7 @@ app.use("/api/v1/tasks", taskRouter);
 app.use("/api/v1/activities", activityRouter);
 
 app.all("*", (req, res, next) => {
-  next(new AppError(`can't find ${req.originalUrl} on this server`, 404));
+  next(new AppError("Route not found", 404));
 });
 app.use(globalErrorHandler);
 

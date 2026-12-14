@@ -4,7 +4,7 @@ module.exports = {
   origin(origin, callback) {
     const trusted = new Set(
       [
-        "http://localhost:5173",
+        process.env.NODE_ENV !== "production" && "http://localhost:5173",
         process.env.FRONTEND_URL,
         ...(process.env.CORS_ORIGINS || "").split(",").map((value) => value.trim()),
       ].filter(Boolean),

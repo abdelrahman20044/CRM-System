@@ -56,10 +56,24 @@ const userSchema = new mongoose.Schema(
       type: Date,
       select: false,
     },
+    sessionVersion: { type: Number, default: 0 },
     passwordChangedAt: Date,
   },
   {
     timestamps: true,
+    toJSON: {
+      transform(doc, obj) {
+        for (const key of [
+          "password",
+          "passwordConfirm",
+          "passwordResetToken",
+          "passwordResetExpires",
+          "sessionVersion",
+        ])
+          delete obj[key];
+        return obj;
+      },
+    },
   },
 );
 userSchema.pre("save", async function () {
@@ -70,6 +84,11 @@ userSchema.pre("save", async function () {
 userSchema.pre("save", async function () {
   if (!this.isModified("password") || this.isNew) return;
   this.passwordChangedAt = Date.now();
+  this.$inc("sessionVersion", 1);
+  this.passwordResetToken = undefined;
+  this.passwordResetExpires = undefined;
+  this.markModified("passwordResetToken");
+  this.markModified("passwordResetExpires");
 });
 userSchema.methods.correctPassword = async (candidatePassword, userPassword) => {
   return await bcrypt.compare(candidatePassword, userPassword);

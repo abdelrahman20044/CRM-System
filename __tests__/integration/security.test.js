@@ -9,7 +9,8 @@ const Contact = require("../../src/models/Contact");
 const Deal = require("../../src/models/Deal");
 const Task = require("../../src/models/Task");
 const Activity = require("../../src/models/Activity");
-const auth = (user) => `Bearer ${jwt.sign({ id: user._id }, process.env.JWT_SECRET)}`;
+const auth = (user) =>
+  user.sessionToken || `Bearer ${jwt.sign({ id: user._id }, process.env.JWT_SECRET)}`;
 const data = (n) => ({
   name: `Owner ${n}`,
   email: `owner${n}@example.com`,
@@ -166,8 +167,14 @@ test("deactivated users lose access and can be listed and reactivated", async ()
     ).status,
   ).toBe(200);
   expect((await request(app).get("/api/v1/auth/me").set("Authorization", auth(rep2))).status).toBe(
-    200,
+    401,
   );
+  const login = await request(app)
+    .post("/api/v1/auth/login")
+    .send({ email: rep2.email, password: "password123" })
+    .expect(200);
+  rep2.sessionToken = "Bearer " + login.body.token;
+  await request(app).get("/api/v1/auth/me").set("Authorization", auth(rep2)).expect(200);
 });
 
 test.each(["contacts", "deals", "tasks", "activities", "users"])(
