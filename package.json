@@ -10,7 +10,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "coverage": "npm test -- --coverage",
-    "migrate:contacts": "node scripts/migrateContacts.js"
+    "migrate:contacts": "node scripts/migrateContacts.js",
+    "seed": "node scripts/seed.js"
   },
   "keywords": [],
   "author": "",

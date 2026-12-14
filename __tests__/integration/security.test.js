@@ -305,16 +305,21 @@ test("dashboard aggregates use company IDs and exclude other tenants", async () 
     const stats = await request(app)
       .get("/api/v1/dashboard/stats")
       .set("Authorization", auth(user));
-    expect(stats.body.data.totalRevenue).toBe(120);
+    expect(stats.body.data.wonByCurrency).toEqual([
+      { currency: "EGP", count: 1, value: "120", average: "120" },
+    ]);
+    expect(stats.body.data.salesCycleSampleSize).toBe(0);
     const pipeline = await request(app)
       .get("/api/v1/dashboard/pipeline")
       .set("Authorization", auth(user));
-    expect(pipeline.body.data.pipeline).toEqual([{ _id: "won", count: 1, totalValue: 120 }]);
+    expect(pipeline.body.data.pipeline).toEqual([
+      { stage: "won", currency: "EGP", count: 1, totalValue: "120" },
+    ]);
   }
   expect(
     (await request(app).get("/api/v1/dashboard/stats").set("Authorization", auth(rep2))).body.data
-      .totalRevenue,
-  ).toBe(0);
+      .wonByCurrency,
+  ).toEqual([]);
 });
 
 test("related-record updates cannot cross tenant boundaries", async () => {

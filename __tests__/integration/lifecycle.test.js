@@ -182,3 +182,49 @@ test("concurrent link and parent removal cannot both commit", async () => {
   ]).toContainEqual([link.status, remove.status]);
   expect(Boolean(await Contact.exists({ _id: parent._id }))).toBe(link.status === 201);
 });
+test("cohort reporting separates currencies, cycles, reopened deals and overdue work", async () => {
+  const get = async (path) =>
+    (await api("get", "dashboard/" + path, other.token).expect(200)).body.data;
+  const add = async (path, data) =>
+    (await api("post", path, other.token).send(data).expect(201)).body.data;
+  const empty = await get("stats");
+  expect(empty).toMatchObject({ winRate: null, averageSalesCycleDays: null, wonByCurrency: [] });
+  const { contact } = await add("contacts", { name: "Report" });
+  const offer = async (value, currency, stage) =>
+    (await add("deals", { title: "Offer", value, currency, stage, contact: contact._id })).deal;
+  const deal = await offer(0.1, "USD", "proposal");
+  const stage = (s) =>
+    api("patch", "deals/" + deal._id + "/stage", other.token)
+      .send({ stage: s })
+      .expect(200);
+  await stage("won");
+  await offer(0.2, "USD", "won");
+  await offer(42, "EGP", "won");
+  await offer(40, "USD", "lost");
+  await offer(100, "EUR", "lead");
+  for (const status of ["completed", "pending", "canceled"])
+    await add("tasks", { title: "Past", status, dueDate: "2020-01-01" });
+  const stats = await get("stats");
+  expect(stats).toMatchObject({
+    overdueTasks: 1,
+    winRate: 0.75,
+    salesCycleSampleSize: 1,
+    averageSalesCycleDays: expect.any(Number),
+    openByCurrency: [{ currency: "EUR", count: 1, value: "100" }],
+  });
+  expect(stats.wonByCurrency).toEqual([
+    { currency: "EGP", count: 1, value: "42", average: "42" },
+    { currency: "USD", count: 2, value: "0.3", average: "0.15" },
+  ]);
+  expect((await get("pipeline")).pipeline).toContainEqual({
+    stage: "won",
+    currency: "USD",
+    count: 2,
+    totalValue: "0.3",
+  });
+  await stage("qualified");
+  expect(await get("stats")).toMatchObject({ wonDeals: 2, openDeals: 2, salesCycleSampleSize: 0 });
+  expect((await get("stats?to=" + encodeURIComponent(deal.createdAt))).totalDeals).toBe(0);
+  expect((await get("stats?from=" + encodeURIComponent(deal.createdAt))).totalDeals).toBe(5);
+  await api("get", "dashboard/stats?from=2024-02-01&to=2024-01-01").expect(400);
+});
