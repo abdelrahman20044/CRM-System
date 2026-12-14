@@ -1,0 +1,2402 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CRM-System",
+    "version": "1.0.0",
+    "description": {
+      "0": "C",
+      "1": "o",
+      "2": "m",
+      "3": "p",
+      "4": "a",
+      "5": "n",
+      "6": "y",
+      "7": " ",
+      "8": "s",
+      "9": "c",
+      "10": "o",
+      "11": "p",
+      "12": "e",
+      "13": "d",
+      "14": ".",
+      "15": " ",
+      "16": "S",
+      "17": "a",
+      "18": "l",
+      "19": "e",
+      "20": "s",
+      "21": " ",
+      "22": "r",
+      "23": "e",
+      "24": "p",
+      "25": "r",
+      "26": "e",
+      "27": "s",
+      "28": "e",
+      "29": "n",
+      "30": "t",
+      "31": "a",
+      "32": "t",
+      "33": "i",
+      "34": "v",
+      "35": "e",
+      "36": "s",
+      "37": " ",
+      "38": "s",
+      "39": "e",
+      "40": "e",
+      "41": " ",
+      "42": "a",
+      "43": "s",
+      "44": "s",
+      "45": "i",
+      "46": "g",
+      "47": "n",
+      "48": "e",
+      "49": "d",
+      "50": " ",
+      "51": "r",
+      "52": "e",
+      "53": "s",
+      "54": "o",
+      "55": "u",
+      "56": "r",
+      "57": "c",
+      "58": "e",
+      "59": "s",
+      "60": " ",
+      "61": "a",
+      "62": "n",
+      "63": "d",
+      "64": " ",
+      "65": "p",
+      "66": "e",
+      "67": "r",
+      "68": "f",
+      "69": "o",
+      "70": "r",
+      "71": "m",
+      "72": "e",
+      "73": "d",
+      "74": " ",
+      "75": "a",
+      "76": "c",
+      "77": "t",
+      "78": "i",
+      "79": "v",
+      "80": "i",
+      "81": "t",
+      "82": "i",
+      "83": "e",
+      "84": "s",
+      "85": ".",
+      "86": " ",
+      "87": "U",
+      "88": "s",
+      "89": "e",
+      "90": " ",
+      "91": "b",
+      "92": "o",
+      "93": "t",
+      "94": "h",
+      "95": " ",
+      "96": "r",
+      "97": "e",
+      "98": "l",
+      "99": "a",
+      "100": "t",
+      "101": "e",
+      "102": "d",
+      "103": "T",
+      "104": "o",
+      "105": " ",
+      "106": "a",
+      "107": "n",
+      "108": "d",
+      "109": " ",
+      "110": "r",
+      "111": "e",
+      "112": "l",
+      "113": "a",
+      "114": "t",
+      "115": "e",
+      "116": "d",
+      "117": "I",
+      "118": "d",
+      "119": " ",
+      "120": "f",
+      "121": "o",
+      "122": "r",
+      "123": " ",
+      "124": "n",
+      "125": "e",
+      "126": "w",
+      "127": " ",
+      "128": "l",
+      "129": "i",
+      "130": "n",
+      "131": "k",
+      "132": "s",
+      "133": ".",
+      "134": " ",
+      "135": "M",
+      "136": "o",
+      "137": "n",
+      "138": "e",
+      "139": "t",
+      "140": "a",
+      "141": "r",
+      "142": "y",
+      "143": " ",
+      "144": "s",
+      "145": "u",
+      "146": "m",
+      "147": "m",
+      "148": "a",
+      "149": "r",
+      "150": "i",
+      "151": "e",
+      "152": "s",
+      "153": " ",
+      "154": "a",
+      "155": "r",
+      "156": "e",
+      "157": " ",
+      "158": "d",
+      "159": "e",
+      "160": "c",
+      "161": "i",
+      "162": "m",
+      "163": "a",
+      "164": "l",
+      "165": " ",
+      "166": "s",
+      "167": "t",
+      "168": "r",
+      "169": "i",
+      "170": "n",
+      "171": "g",
+      "172": "s",
+      "173": ".",
+      "174": " ",
+      "175": "S",
+      "176": "e",
+      "177": "e",
+      "178": " ",
+      "179": "R",
+      "180": "E",
+      "181": "A",
+      "182": "D",
+      "183": "M",
+      "184": "E",
+      "185": " ",
+      "186": "f",
+      "187": "o",
+      "188": "r",
+      "189": " ",
+      "190": "r",
+      "191": "o",
+      "192": "l",
+      "193": "e",
+      "194": " ",
+      "195": "a",
+      "196": "n",
+      "197": "d",
+      "198": " ",
+      "199": "l",
+      "200": "i",
+      "201": "f",
+      "202": "e",
+      "203": "c",
+      "204": "y",
+      "205": "c",
+      "206": "l",
+      "207": "e",
+      "208": " ",
+      "209": "r",
+      "210": "u",
+      "211": "l",
+      "212": "e",
+      "213": "s",
+      "214": "."
+    }
+  },
+  "security": [{"bearer":[]},{"cookie":[]}],
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "API greeting",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "API greeting",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"message":{"type":"string"}},
+                  "required": ["status","message"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Database connection readiness",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Database connection readiness",
+            "content": {
+              "application/json": {
+                "schema": {"type":"object","properties":{"status":{"type":"string","enum":["success"]}},"required":["status"]}
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "summary": "register",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "companyName": {"type":"string","minLength":1},
+                  "companyAddress": {"type":"string","minLength":1},
+                  "companyPhone": {"type":"string","minLength":1},
+                  "companyEmail": {"type":"string","format":"email"},
+                  "name": {"type":"string","minLength":1},
+                  "email": {"type":"string","format":"email"},
+                  "password": {"type":"string","minLength":6},
+                  "passwordConfirm": {"type":"string","minLength":6}
+                },
+                "required": ["companyName","companyAddress","companyPhone","companyEmail","name","email","password","passwordConfirm"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "register",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"data":{"type":"object","properties":{"user":{"$ref":"#/components/schemas/User"}},"required":["user"]},"token":{"type":"string"}},
+                  "required": ["status","data","token"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "summary": "login",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {"email":{"type":"string","format":"email"},"password":{"type":"string","minLength":1}},
+                "required": ["email","password"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "login",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"data":{"type":"object","properties":{"user":{"$ref":"#/components/schemas/User"}},"required":["user"]},"token":{"type":"string"}},
+                  "required": ["status","data","token"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/auth/forgotPassword": {
+      "post": {
+        "summary": "forgotPassword",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {"schema":{"type":"object","properties":{"email":{"type":"string","format":"email"}},"required":["email"]}}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "forgotPassword",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"message":{"type":"string"}},
+                  "required": ["status","message"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/auth/resetPassword/{token}": {
+      "patch": {
+        "summary": "resetPassword",
+        "security": [],
+        "parameters": [{"$ref":"#/components/parameters/token"}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {"password":{"type":"string","minLength":6},"passwordConfirm":{"type":"string","minLength":6}},
+                "required": ["password","passwordConfirm"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "resetPassword",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"data":{"type":"object","properties":{"user":{"$ref":"#/components/schemas/User"}},"required":["user"]},"token":{"type":"string"}},
+                  "required": ["status","data","token"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/auth/updatePassword": {
+      "patch": {
+        "summary": "updatePassword",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "passwordCurrent": {"type":"string","minLength":1},
+                  "password": {"type":"string","minLength":6},
+                  "passwordConfirm": {"type":"string","minLength":6}
+                },
+                "required": ["passwordCurrent","password","passwordConfirm"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "updatePassword",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"data":{"type":"object","properties":{"user":{"$ref":"#/components/schemas/User"}},"required":["user"]},"token":{"type":"string"}},
+                  "required": ["status","data","token"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "summary": "me",
+        "responses": {
+          "200": {
+            "description": "me",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"data":{"type":"object","properties":{"user":{"$ref":"#/components/schemas/User"}},"required":["user"]}},
+                  "required": ["status","data"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/users": {
+      "get": {
+        "summary": "List users (owner/admin)",
+        "parameters": [
+          {"$ref":"#/components/parameters/page"},
+          {"$ref":"#/components/parameters/limit"},
+          {"$ref":"#/components/parameters/fields"},
+          {"$ref":"#/components/parameters/sort"},
+          {"name":"name","in":"query","schema":{"type":"string","minLength":1},"description":"Exact match"},
+          {"name":"email","in":"query","schema":{"type":"string","format":"email"},"description":"Exact match"},
+          {
+            "name": "role",
+            "in": "query",
+            "schema": {"type":"string","enum":["owner","admin","manager","sales_rep"]},
+            "description": "Exact match"
+          },
+          {"name":"isActive","in":"query","schema":{"type":"boolean"},"description":"Exact match"},
+          {"$ref":"#/components/parameters/createdAt"},
+          {"$ref":"#/components/parameters/updatedAt"}
+        ],
+        "responses": {
+          "200": {
+            "description": "List users (owner/admin)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"results":{"type":"integer","minimum":0},"data":{"type":"object","properties":{"users":{"type":"array","items":{"$ref":"#/components/schemas/User"}}},"required":["users"]}},
+                  "required": ["status","results","data"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      },
+      "post": {
+        "summary": "Create user (owner/admin)",
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/NewUser"}}}},
+        "responses": {
+          "201": {
+            "description": "Create user (owner/admin)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"data":{"type":"object","properties":{"user":{"$ref":"#/components/schemas/User"}},"required":["user"]}},
+                  "required": ["status","data"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/users/{id}": {
+      "get": {
+        "summary": "Read user (owner/admin)",
+        "parameters": [{"$ref":"#/components/parameters/id"}],
+        "responses": {
+          "200": {
+            "description": "Read user (owner/admin)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"data":{"type":"object","properties":{"user":{"$ref":"#/components/schemas/User"}},"required":["user"]}},
+                  "required": ["status","data"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      },
+      "patch": {
+        "summary": "Edit user (owner/admin)",
+        "parameters": [{"$ref":"#/components/parameters/id"}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/EditUser"}}}},
+        "responses": {
+          "200": {
+            "description": "Edit user (owner/admin)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"data":{"type":"object","properties":{"user":{"$ref":"#/components/schemas/User"}},"required":["user"]}},
+                  "required": ["status","data"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      },
+      "delete": {
+        "summary": "Deactivate (owner)",
+        "parameters": [{"$ref":"#/components/parameters/id"}],
+        "responses": {"204":{"description":"Deactivate (owner)"},"default":{"$ref":"#/components/responses/Error"}}
+      }
+    },
+    "/api/v1/users/{id}/activate": {
+      "patch": {
+        "summary": "Activate member (owner/admin)",
+        "parameters": [{"$ref":"#/components/parameters/id"}],
+        "responses": {
+          "200": {
+            "description": "Activate member (owner/admin)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"data":{"type":"object","properties":{"user":{"$ref":"#/components/schemas/User"}},"required":["user"]}},
+                  "required": ["status","data"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/contacts": {
+      "get": {
+        "summary": "List contacts",
+        "parameters": [
+          {"$ref":"#/components/parameters/page"},
+          {"$ref":"#/components/parameters/limit"},
+          {"$ref":"#/components/parameters/fields"},
+          {"$ref":"#/components/parameters/sort"},
+          {"name":"name","in":"query","schema":{"type":"string","minLength":1},"description":"Exact match"},
+          {"name":"email","in":"query","schema":{"type":"string","format":"email"},"description":"Exact match"},
+          {"name":"phone","in":"query","schema":{"type":"string"},"description":"Exact match"},
+          {
+            "name": "source",
+            "in": "query",
+            "schema": {"type":"string","enum":["website","facebook","referral","cold_call","other"]},
+            "description": "Exact match"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {"type":"string","enum":["new","contacted","qualified","lost"]},
+            "description": "Exact match"
+          },
+          {"$ref":"#/components/parameters/createdAt"},
+          {"$ref":"#/components/parameters/updatedAt"}
+        ],
+        "responses": {
+          "200": {
+            "description": "List contacts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"results":{"type":"integer","minimum":0},"data":{"type":"object","properties":{"contacts":{"type":"array","items":{"$ref":"#/components/schemas/Contact"}}},"required":["contacts"]}},
+                  "required": ["status","results","data"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      },
+      "post": {
+        "summary": "Create contact",
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/NewContact"}}}},
+        "responses": {
+          "201": {
+            "description": "Create contact",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"data":{"type":"object","properties":{"contact":{"$ref":"#/components/schemas/Contact"}},"required":["contact"]}},
+                  "required": ["status","data"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/contacts/{id}": {
+      "get": {
+        "summary": "Read contact",
+        "parameters": [{"$ref":"#/components/parameters/id"}],
+        "responses": {
+          "200": {
+            "description": "Read contact",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"data":{"type":"object","properties":{"contact":{"$ref":"#/components/schemas/Contact"}},"required":["contact"]}},
+                  "required": ["status","data"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      },
+      "patch": {
+        "summary": "Edit contact",
+        "parameters": [{"$ref":"#/components/parameters/id"}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/EditContact"}}}},
+        "responses": {
+          "200": {
+            "description": "Edit contact",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"data":{"type":"object","properties":{"contact":{"$ref":"#/components/schemas/Contact"}},"required":["contact"]}},
+                  "required": ["status","data"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      },
+      "delete": {
+        "summary": "Delete unreferenced contact (owner/admin)",
+        "parameters": [{"$ref":"#/components/parameters/id"}],
+        "responses": {
+          "204": {"description":"Delete unreferenced contact (owner/admin)"},
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/contacts/{id}/assign": {
+      "patch": {
+        "summary": "Assign contact (owner/admin)",
+        "parameters": [{"$ref":"#/components/parameters/id"}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {"assignedTo":{"type":"string","pattern":"^[a-fA-F0-9]{24}$"}},
+                "required": ["assignedTo"],
+                "minProperties": 1,
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Assign contact (owner/admin)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"data":{"type":"object","properties":{"contact":{"$ref":"#/components/schemas/Contact"}},"required":["contact"]}},
+                  "required": ["status","data"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/deals": {
+      "get": {
+        "summary": "List deals",
+        "parameters": [
+          {"$ref":"#/components/parameters/page"},
+          {"$ref":"#/components/parameters/limit"},
+          {"$ref":"#/components/parameters/fields"},
+          {"$ref":"#/components/parameters/sort"},
+          {
+            "name": "title",
+            "in": "query",
+            "schema": {"type":"string","minLength":1,"maxLength":120},
+            "description": "Exact match"
+          },
+          {
+            "name": "stage",
+            "in": "query",
+            "schema": {"type":"string","enum":["lead","qualified","proposal","won","lost"]},
+            "description": "Exact match"
+          },
+          {
+            "name": "value",
+            "in": "query",
+            "schema": {"type":"number","minimum":0,"maximum":9999999999999.99,"multipleOf":0.01},
+            "description": "Exact match or use bracket suffixes [lt], [lte], [gt], [gte] for ranges."
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "schema": {"type":"string","enum":["EGP","USD","EUR","GBP","SAR","AED"]},
+            "description": "Exact match"
+          },
+          {
+            "name": "contact",
+            "in": "query",
+            "schema": {"type":"string","pattern":"^[a-fA-F0-9]{24}$"},
+            "description": "Exact match"
+          },
+          {
+            "name": "expectedCloseDate",
+            "in": "query",
+            "schema": {"oneOf":[{"type":"string","format":"date-time"},{"type":"string","format":"date"}]},
+            "description": "Exact match or use bracket suffixes [lt], [lte], [gt], [gte] for ranges."
+          },
+          {
+            "name": "closedAt",
+            "in": "query",
+            "schema": {"oneOf":[{"type":"string","format":"date-time"},{"type":"string","format":"date"}]},
+            "description": "Exact match or use bracket suffixes [lt], [lte], [gt], [gte] for ranges."
+          },
+          {"$ref":"#/components/parameters/createdAt"},
+          {"$ref":"#/components/parameters/updatedAt"}
+        ],
+        "responses": {
+          "200": {
+            "description": "List deals",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"results":{"type":"integer","minimum":0},"data":{"type":"object","properties":{"deals":{"type":"array","items":{"$ref":"#/components/schemas/Deal"}}},"required":["deals"]}},
+                  "required": ["status","results","data"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      },
+      "post": {
+        "summary": "Create deal",
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/NewDeal"}}}},
+        "responses": {
+          "201": {
+            "description": "Create deal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"data":{"type":"object","properties":{"deal":{"$ref":"#/components/schemas/Deal"}},"required":["deal"]}},
+                  "required": ["status","data"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/deals/{id}": {
+      "get": {
+        "summary": "Read deal",
+        "parameters": [{"$ref":"#/components/parameters/id"}],
+        "responses": {
+          "200": {
+            "description": "Read deal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"data":{"type":"object","properties":{"deal":{"$ref":"#/components/schemas/Deal"}},"required":["deal"]}},
+                  "required": ["status","data"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      },
+      "patch": {
+        "summary": "Edit deal",
+        "parameters": [{"$ref":"#/components/parameters/id"}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/EditDeal"}}}},
+        "responses": {
+          "200": {
+            "description": "Edit deal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"data":{"type":"object","properties":{"deal":{"$ref":"#/components/schemas/Deal"}},"required":["deal"]}},
+                  "required": ["status","data"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      },
+      "delete": {
+        "summary": "Archive unreferenced deal (owner/admin)",
+        "parameters": [{"$ref":"#/components/parameters/id"}],
+        "responses": {
+          "204": {"description":"Archive unreferenced deal (owner/admin)"},
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/deals/{id}/assign": {
+      "patch": {
+        "summary": "Assign deal (owner/admin)",
+        "parameters": [{"$ref":"#/components/parameters/id"}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {"assignedTo":{"type":"string","pattern":"^[a-fA-F0-9]{24}$"}},
+                "required": ["assignedTo"],
+                "minProperties": 1,
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Assign deal (owner/admin)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"data":{"type":"object","properties":{"deal":{"$ref":"#/components/schemas/Deal"}},"required":["deal"]}},
+                  "required": ["status","data"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/deals/{id}/stage": {
+      "patch": {
+        "summary": "Change deal stage",
+        "parameters": [{"$ref":"#/components/parameters/id"}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {"stage":{"type":"string","enum":["lead","qualified","proposal","won","lost"]}},
+                "required": ["stage"],
+                "minProperties": 1,
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Change deal stage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"data":{"type":"object","properties":{"deal":{"$ref":"#/components/schemas/Deal"}},"required":["deal"]}},
+                  "required": ["status","data"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/tasks": {
+      "get": {
+        "summary": "List tasks",
+        "parameters": [
+          {"$ref":"#/components/parameters/page"},
+          {"$ref":"#/components/parameters/limit"},
+          {"$ref":"#/components/parameters/fields"},
+          {"$ref":"#/components/parameters/sort"},
+          {
+            "name": "title",
+            "in": "query",
+            "schema": {"type":"string","minLength":1,"maxLength":200},
+            "description": "Exact match"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {"type":"string","enum":["pending","in-progress","completed","canceled"]},
+            "description": "Exact match"
+          },
+          {
+            "name": "priority",
+            "in": "query",
+            "schema": {"type":"string","enum":["low","medium","high","urgent"]},
+            "description": "Exact match"
+          },
+          {
+            "name": "dueDate",
+            "in": "query",
+            "schema": {"oneOf":[{"type":"string","format":"date-time"},{"type":"string","format":"date"}]},
+            "description": "Exact match or use bracket suffixes [lt], [lte], [gt], [gte] for ranges."
+          },
+          {
+            "name": "completedAt",
+            "in": "query",
+            "schema": {"oneOf":[{"type":"string","format":"date-time"},{"type":"string","format":"date"}]},
+            "description": "Exact match or use bracket suffixes [lt], [lte], [gt], [gte] for ranges."
+          },
+          {
+            "name": "relatedTo",
+            "in": "query",
+            "schema": {"type":"string","enum":["Contact","Deal"]},
+            "description": "Exact match"
+          },
+          {
+            "name": "relatedId",
+            "in": "query",
+            "schema": {"type":"string","pattern":"^[a-fA-F0-9]{24}$"},
+            "description": "Exact match"
+          },
+          {"$ref":"#/components/parameters/createdAt"},
+          {"$ref":"#/components/parameters/updatedAt"}
+        ],
+        "responses": {
+          "200": {
+            "description": "List tasks",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"results":{"type":"integer","minimum":0},"data":{"type":"object","properties":{"tasks":{"type":"array","items":{"$ref":"#/components/schemas/Task"}}},"required":["tasks"]}},
+                  "required": ["status","results","data"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      },
+      "post": {
+        "summary": "Create task",
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/NewTask"}}}},
+        "responses": {
+          "201": {
+            "description": "Create task",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"data":{"type":"object","properties":{"task":{"$ref":"#/components/schemas/Task"}},"required":["task"]}},
+                  "required": ["status","data"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/tasks/{id}": {
+      "get": {
+        "summary": "Read task",
+        "parameters": [{"$ref":"#/components/parameters/id"}],
+        "responses": {
+          "200": {
+            "description": "Read task",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"data":{"type":"object","properties":{"task":{"$ref":"#/components/schemas/Task"}},"required":["task"]}},
+                  "required": ["status","data"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      },
+      "patch": {
+        "summary": "Edit task",
+        "parameters": [{"$ref":"#/components/parameters/id"}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/EditTask"}}}},
+        "responses": {
+          "200": {
+            "description": "Edit task",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"data":{"type":"object","properties":{"task":{"$ref":"#/components/schemas/Task"}},"required":["task"]}},
+                  "required": ["status","data"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      },
+      "delete": {
+        "summary": "Delete unreferenced task (owner/admin)",
+        "parameters": [{"$ref":"#/components/parameters/id"}],
+        "responses": {
+          "204": {"description":"Delete unreferenced task (owner/admin)"},
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/tasks/{id}/assign": {
+      "patch": {
+        "summary": "Assign task (owner/admin/manager)",
+        "parameters": [{"$ref":"#/components/parameters/id"}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {"assignedTo":{"type":"string","pattern":"^[a-fA-F0-9]{24}$"}},
+                "required": ["assignedTo"],
+                "minProperties": 1,
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Assign task (owner/admin/manager)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"data":{"type":"object","properties":{"task":{"$ref":"#/components/schemas/Task"}},"required":["task"]}},
+                  "required": ["status","data"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/tasks/{id}/status": {
+      "patch": {
+        "summary": "Change task status",
+        "parameters": [{"$ref":"#/components/parameters/id"}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {"status":{"type":"string","enum":["pending","in-progress","completed","canceled"]}},
+                "required": ["status"],
+                "minProperties": 1,
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Change task status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"data":{"type":"object","properties":{"task":{"$ref":"#/components/schemas/Task"}},"required":["task"]}},
+                  "required": ["status","data"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/activities": {
+      "get": {
+        "summary": "List activities",
+        "parameters": [
+          {"$ref":"#/components/parameters/page"},
+          {"$ref":"#/components/parameters/limit"},
+          {"$ref":"#/components/parameters/fields"},
+          {"$ref":"#/components/parameters/sort"},
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "call",
+                "email",
+                "meeting",
+                "note",
+                "task_created",
+                "task_completed",
+                "deal_created",
+                "deal_stage_changed",
+                "contact_created",
+                "contact_status_changed"
+              ]
+            },
+            "description": "Exact match"
+          },
+          {
+            "name": "title",
+            "in": "query",
+            "schema": {"type":"string","minLength":1,"maxLength":200},
+            "description": "Exact match"
+          },
+          {
+            "name": "relatedTo",
+            "in": "query",
+            "schema": {"type":"string","enum":["Contact","Deal","Task"]},
+            "description": "Exact match"
+          },
+          {
+            "name": "relatedId",
+            "in": "query",
+            "schema": {"type":"string","pattern":"^[a-fA-F0-9]{24}$"},
+            "description": "Exact match"
+          },
+          {"$ref":"#/components/parameters/createdAt"},
+          {"$ref":"#/components/parameters/updatedAt"}
+        ],
+        "responses": {
+          "200": {
+            "description": "List activities",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"results":{"type":"integer","minimum":0},"data":{"type":"object","properties":{"activities":{"type":"array","items":{"$ref":"#/components/schemas/Activity"}}},"required":["activities"]}},
+                  "required": ["status","results","data"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      },
+      "post": {
+        "summary": "Create activity",
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/NewActivity"}}}},
+        "responses": {
+          "201": {
+            "description": "Create activity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"data":{"type":"object","properties":{"activity":{"$ref":"#/components/schemas/Activity"}},"required":["activity"]}},
+                  "required": ["status","data"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/activities/{id}": {
+      "get": {
+        "summary": "Read activity",
+        "parameters": [{"$ref":"#/components/parameters/id"}],
+        "responses": {
+          "200": {
+            "description": "Read activity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"data":{"type":"object","properties":{"activity":{"$ref":"#/components/schemas/Activity"}},"required":["activity"]}},
+                  "required": ["status","data"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      },
+      "patch": {
+        "summary": "Edit activity",
+        "parameters": [{"$ref":"#/components/parameters/id"}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/EditActivity"}}}},
+        "responses": {
+          "200": {
+            "description": "Edit activity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"data":{"type":"object","properties":{"activity":{"$ref":"#/components/schemas/Activity"}},"required":["activity"]}},
+                  "required": ["status","data"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      },
+      "delete": {
+        "summary": "Delete unreferenced activity (owner/admin)",
+        "parameters": [{"$ref":"#/components/parameters/id"}],
+        "responses": {
+          "204": {"description":"Delete unreferenced activity (owner/admin)"},
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/deals/{id}/history": {
+      "get": {
+        "summary": "Read ordered deal history",
+        "parameters": [{"$ref":"#/components/parameters/id"}],
+        "responses": {
+          "200": {
+            "description": "Read ordered deal history",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"results":{"type":"integer","minimum":0},"data":{"type":"object","properties":{"history":{"type":"array","items":{"$ref":"#/components/schemas/Event"}}},"required":["history"]}},
+                  "required": ["status","results","data"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/dashboard/stats": {
+      "get": {
+        "summary": "Current results for creation cohorts",
+        "parameters": [{"$ref":"#/components/parameters/from"},{"$ref":"#/components/parameters/to"}],
+        "responses": {
+          "200": {
+            "description": "Current results for creation cohorts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"data":{"type":"object","properties":{"asOf":{"type":"string","format":"date-time"},"totalContacts":{"type":"integer","minimum":0},"totalDeals":{"type":"integer","minimum":0},"wonDeals":{"type":"integer","minimum":0},"lostDeals":{"type":"integer","minimum":0},"openDeals":{"type":"integer","minimum":0},"overdueTasks":{"type":"integer","minimum":0},"winRate":{"anyOf":[{"type":"number"},{"type":"null"}]},"averageSalesCycleDays":{"anyOf":[{"type":"number"},{"type":"null"}]},"salesCycleSampleSize":{"type":"integer","minimum":0},"openByCurrency":{"type":"array","items":{"type":"object","properties":{"currency":{"anyOf":[{"type":"string"},{"type":"null"}]},"count":{"type":"integer","minimum":0},"value":{"type":"string"}},"required":["currency","count","value"]}},"wonByCurrency":{"type":"array","items":{"type":"object","properties":{"currency":{"anyOf":[{"type":"string"},{"type":"null"}]},"count":{"type":"integer","minimum":0},"value":{"type":"string"},"average":{"type":"string"}},"required":["currency","count","value","average"]}}},"required":["asOf","totalContacts","totalDeals","wonDeals","lostDeals","openDeals","overdueTasks","winRate","averageSalesCycleDays","salesCycleSampleSize","openByCurrency","wonByCurrency"]}},
+                  "required": ["status","data"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/dashboard/pipeline": {
+      "get": {
+        "summary": "Current deal counts and amounts by stage and currency",
+        "parameters": [{"$ref":"#/components/parameters/from"},{"$ref":"#/components/parameters/to"}],
+        "responses": {
+          "200": {
+            "description": "Current deal counts and amounts by stage and currency",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status":{"type":"string","enum":["success"]},"data":{"type":"object","properties":{"pipeline":{"type":"array","items":{"type":"object","properties":{"stage":{"type":"string","enum":["lead","qualified","proposal","won","lost"]},"currency":{"anyOf":[{"type":"string"},{"type":"null"}]},"count":{"type":"integer","minimum":0},"totalValue":{"type":"string"}},"required":["stage","currency","count","totalValue"]}}},"required":["pipeline"]}},
+                  "required": ["status","data"]
+                }
+              }
+            }
+          },
+          "default": {"$ref":"#/components/responses/Error"}
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearer": {"type":"http","scheme":"bearer","bearerFormat":"JWT"},
+      "cookie": {"type":"apiKey","in":"cookie","name":"jwt"}
+    },
+    "schemas": {
+      "User": {
+        "type": "object",
+        "properties": {
+          "_id": {"type":"string","pattern":"^[a-fA-F0-9]{24}$"},
+          "createdAt": {"type":"string","format":"date-time"},
+          "updatedAt": {"type":"string","format":"date-time"},
+          "company": {
+            "oneOf": [
+              {"type":"string","pattern":"^[a-fA-F0-9]{24}$"},
+              {
+                "type": "object",
+                "properties": {
+                  "_id": {"type":"string","pattern":"^[a-fA-F0-9]{24}$"},
+                  "name": {"type":"string","minLength":1},
+                  "email": {"type":"string","format":"email"},
+                  "address": {"type":"string"},
+                  "phone": {"type":"string"}
+                },
+                "required": ["_id","name","email","address","phone"]
+              }
+            ]
+          },
+          "name": {"type":"string","minLength":1},
+          "email": {"type":"string","format":"email"},
+          "role": {"type":"string","enum":["owner","admin","manager","sales_rep"]},
+          "isActive": {"type":"boolean"},
+          "passwordChangedAt": {"type":"string","format":"date-time"}
+        }
+      },
+      "NewUser": {
+        "type": "object",
+        "properties": {
+          "name": {"type":"string","minLength":1},
+          "email": {"type":"string","format":"email"},
+          "role": {"type":"string","enum":["admin","manager","sales_rep"]},
+          "password": {"type":"string","minLength":6},
+          "passwordConfirm": {"type":"string","minLength":6}
+        },
+        "required": ["name","email","password","passwordConfirm"]
+      },
+      "EditUser": {
+        "type": "object",
+        "properties": {
+          "name": {"type":"string","minLength":1},
+          "email": {"type":"string","format":"email"},
+          "role": {"type":"string","enum":["admin","manager","sales_rep"]}
+        },
+        "minProperties": 1,
+        "additionalProperties": false
+      },
+      "Contact": {
+        "type": "object",
+        "properties": {
+          "_id": {"type":"string","pattern":"^[a-fA-F0-9]{24}$"},
+          "createdAt": {"type":"string","format":"date-time"},
+          "updatedAt": {"type":"string","format":"date-time"},
+          "company": {"type":"string","pattern":"^[a-fA-F0-9]{24}$"},
+          "name": {"type":"string","minLength":1},
+          "email": {"type":"string","format":"email"},
+          "phone": {"type":"string"},
+          "source": {"type":"string","enum":["website","facebook","referral","cold_call","other"]},
+          "status": {"type":"string","enum":["new","contacted","qualified","lost"]},
+          "notes": {"type":"string"},
+          "assignedTo": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {"type":"string","pattern":"^[a-fA-F0-9]{24}$"},
+                  {"type":"object","properties":{"_id":{"type":"string","pattern":"^[a-fA-F0-9]{24}$"},"name":{"type":"string","minLength":1},"email":{"type":"string","format":"email"}},"required":["_id","name","email"]}
+                ]
+              },
+              {"type":"null"}
+            ]
+          }
+        }
+      },
+      "NewContact": {
+        "type": "object",
+        "properties": {
+          "name": {"type":"string","minLength":1},
+          "email": {"type":"string","format":"email"},
+          "phone": {"type":"string"},
+          "source": {"type":"string","enum":["website","facebook","referral","cold_call","other"]},
+          "status": {"type":"string","enum":["new","contacted","qualified","lost"]},
+          "notes": {"type":"string"}
+        },
+        "required": ["name"]
+      },
+      "EditContact": {
+        "type": "object",
+        "properties": {
+          "name": {"type":"string","minLength":1},
+          "email": {"type":"string","format":"email"},
+          "phone": {"type":"string"},
+          "source": {"type":"string","enum":["website","facebook","referral","cold_call","other"]},
+          "status": {"type":"string","enum":["new","contacted","qualified","lost"]},
+          "notes": {"type":"string"}
+        },
+        "minProperties": 1,
+        "additionalProperties": false
+      },
+      "Deal": {
+        "type": "object",
+        "properties": {
+          "_id": {"type":"string","pattern":"^[a-fA-F0-9]{24}$"},
+          "createdAt": {"type":"string","format":"date-time"},
+          "updatedAt": {"type":"string","format":"date-time"},
+          "company": {"type":"string","pattern":"^[a-fA-F0-9]{24}$"},
+          "title": {"type":"string","minLength":1,"maxLength":120},
+          "value": {"type":"number"},
+          "currency": {"type":"string"},
+          "stage": {"type":"string","enum":["lead","qualified","proposal","won","lost"]},
+          "expectedCloseDate": {"oneOf":[{"type":"string","format":"date-time"},{"type":"string","format":"date"}]},
+          "notes": {"type":"string","maxLength":2000},
+          "contact": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {"type":"string","pattern":"^[a-fA-F0-9]{24}$"},
+                  {"type":"object","properties":{"_id":{"type":"string","pattern":"^[a-fA-F0-9]{24}$"},"name":{"type":"string","minLength":1},"status":{"type":"string","enum":["new","contacted","qualified","lost"]}},"required":["_id","name","status"]}
+                ]
+              },
+              {"type":"null"}
+            ]
+          },
+          "assignedTo": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {"type":"string","pattern":"^[a-fA-F0-9]{24}$"},
+                  {"type":"object","properties":{"_id":{"type":"string","pattern":"^[a-fA-F0-9]{24}$"},"name":{"type":"string","minLength":1},"email":{"type":"string","format":"email"}},"required":["_id","name","email"]}
+                ]
+              },
+              {"type":"null"}
+            ]
+          },
+          "closedAt": {"type":"string","format":"date-time"},
+          "stageSequence": {"type":"integer","minimum":0}
+        }
+      },
+      "NewDeal": {
+        "type": "object",
+        "properties": {
+          "title": {"type":"string","minLength":1,"maxLength":120},
+          "value": {"type":"number","minimum":0,"maximum":9999999999999.99,"multipleOf":0.01},
+          "currency": {
+            "type": "string",
+            "pattern": "^([Ee][Gg][Pp]|[Uu][Ss][Dd]|[Ee][Uu][Rr]|[Gg][Bb][Pp]|[Ss][Aa][Rr]|[Aa][Ee][Dd])$"
+          },
+          "stage": {"type":"string","enum":["lead","qualified","proposal","won","lost"]},
+          "expectedCloseDate": {"oneOf":[{"type":"string","format":"date-time"},{"type":"string","format":"date"}]},
+          "notes": {"type":"string","maxLength":2000},
+          "contact": {"type":"string","pattern":"^[a-fA-F0-9]{24}$"}
+        },
+        "required": ["title","contact"]
+      },
+      "EditDeal": {
+        "type": "object",
+        "properties": {
+          "title": {"type":"string","minLength":1,"maxLength":120},
+          "value": {"type":"number","minimum":0,"maximum":9999999999999.99,"multipleOf":0.01},
+          "currency": {
+            "type": "string",
+            "pattern": "^([Ee][Gg][Pp]|[Uu][Ss][Dd]|[Ee][Uu][Rr]|[Gg][Bb][Pp]|[Ss][Aa][Rr]|[Aa][Ee][Dd])$"
+          },
+          "expectedCloseDate": {"oneOf":[{"type":"string","format":"date-time"},{"type":"string","format":"date"}]},
+          "notes": {"type":"string","maxLength":2000}
+        },
+        "minProperties": 1,
+        "additionalProperties": false
+      },
+      "Task": {
+        "type": "object",
+        "properties": {
+          "_id": {"type":"string","pattern":"^[a-fA-F0-9]{24}$"},
+          "createdAt": {"type":"string","format":"date-time"},
+          "updatedAt": {"type":"string","format":"date-time"},
+          "company": {"type":"string","pattern":"^[a-fA-F0-9]{24}$"},
+          "title": {"type":"string","minLength":1,"maxLength":200},
+          "description": {"type":"string","maxLength":2000},
+          "status": {"type":"string","enum":["pending","in-progress","completed","canceled"]},
+          "priority": {"type":"string","enum":["low","medium","high","urgent"]},
+          "dueDate": {"oneOf":[{"type":"string","format":"date-time"},{"type":"string","format":"date"}]},
+          "relatedTo": {"type":"string","enum":["Contact","Deal"]},
+          "relatedId": {"type":"string","pattern":"^[a-fA-F0-9]{24}$"},
+          "assignedTo": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {"type":"string","pattern":"^[a-fA-F0-9]{24}$"},
+                  {"type":"object","properties":{"_id":{"type":"string","pattern":"^[a-fA-F0-9]{24}$"},"name":{"type":"string","minLength":1},"email":{"type":"string","format":"email"}},"required":["_id","name","email"]}
+                ]
+              },
+              {"type":"null"}
+            ]
+          },
+          "createdBy": {"type":"string","pattern":"^[a-fA-F0-9]{24}$"},
+          "completedAt": {"type":"string","format":"date-time"}
+        }
+      },
+      "NewTask": {
+        "type": "object",
+        "properties": {
+          "title": {"type":"string","minLength":1,"maxLength":200},
+          "description": {"type":"string","maxLength":2000},
+          "status": {"type":"string","enum":["pending","in-progress","completed","canceled"]},
+          "priority": {"type":"string","enum":["low","medium","high","urgent"]},
+          "dueDate": {"oneOf":[{"type":"string","format":"date-time"},{"type":"string","format":"date"}]},
+          "relatedTo": {"type":"string","enum":["Contact","Deal"]},
+          "relatedId": {"type":"string","pattern":"^[a-fA-F0-9]{24}$"}
+        },
+        "required": ["title"],
+        "description": {
+          "0": "T",
+          "1": "h",
+          "2": "e",
+          "3": " ",
+          "4": "e",
+          "5": "f",
+          "6": "f",
+          "7": "e",
+          "8": "c",
+          "9": "t",
+          "10": "i",
+          "11": "v",
+          "12": "e",
+          "13": " ",
+          "14": "r",
+          "15": "e",
+          "16": "l",
+          "17": "a",
+          "18": "t",
+          "19": "i",
+          "20": "o",
+          "21": "n",
+          "22": "s",
+          "23": "h",
+          "24": "i",
+          "25": "p",
+          "26": " ",
+          "27": "m",
+          "28": "u",
+          "29": "s",
+          "30": "t",
+          "31": " ",
+          "32": "i",
+          "33": "n",
+          "34": "c",
+          "35": "l",
+          "36": "u",
+          "37": "d",
+          "38": "e",
+          "39": " ",
+          "40": "b",
+          "41": "o",
+          "42": "t",
+          "43": "h",
+          "44": " ",
+          "45": "r",
+          "46": "e",
+          "47": "l",
+          "48": "a",
+          "49": "t",
+          "50": "e",
+          "51": "d",
+          "52": "I",
+          "53": "d",
+          "54": " ",
+          "55": "a",
+          "56": "n",
+          "57": "d",
+          "58": " ",
+          "59": "r",
+          "60": "e",
+          "61": "l",
+          "62": "a",
+          "63": "t",
+          "64": "e",
+          "65": "d",
+          "66": "T",
+          "67": "o",
+          "68": ".",
+          "69": " ",
+          "70": "A",
+          "71": " ",
+          "72": "p",
+          "73": "a",
+          "74": "r",
+          "75": "t",
+          "76": "i",
+          "77": "a",
+          "78": "l",
+          "79": " ",
+          "80": "e",
+          "81": "d",
+          "82": "i",
+          "83": "t",
+          "84": " ",
+          "85": "m",
+          "86": "a",
+          "87": "y",
+          "88": " ",
+          "89": "r",
+          "90": "e",
+          "91": "t",
+          "92": "a",
+          "93": "i",
+          "94": "n",
+          "95": " ",
+          "96": "t",
+          "97": "h",
+          "98": "e",
+          "99": " ",
+          "100": "o",
+          "101": "t",
+          "102": "h",
+          "103": "e",
+          "104": "r",
+          "105": " ",
+          "106": "f",
+          "107": "i",
+          "108": "e",
+          "109": "l",
+          "110": "d",
+          "111": "."
+        }
+      },
+      "EditTask": {
+        "type": "object",
+        "properties": {
+          "title": {"type":"string","minLength":1,"maxLength":200},
+          "description": {"type":"string","maxLength":2000},
+          "status": {"type":"string","enum":["pending","in-progress","completed","canceled"]},
+          "priority": {"type":"string","enum":["low","medium","high","urgent"]},
+          "dueDate": {"oneOf":[{"type":"string","format":"date-time"},{"type":"string","format":"date"}]},
+          "relatedTo": {"type":"string","enum":["Contact","Deal"]},
+          "relatedId": {"type":"string","pattern":"^[a-fA-F0-9]{24}$"}
+        },
+        "minProperties": 1,
+        "additionalProperties": false,
+        "description": {
+          "0": "T",
+          "1": "h",
+          "2": "e",
+          "3": " ",
+          "4": "e",
+          "5": "f",
+          "6": "f",
+          "7": "e",
+          "8": "c",
+          "9": "t",
+          "10": "i",
+          "11": "v",
+          "12": "e",
+          "13": " ",
+          "14": "r",
+          "15": "e",
+          "16": "l",
+          "17": "a",
+          "18": "t",
+          "19": "i",
+          "20": "o",
+          "21": "n",
+          "22": "s",
+          "23": "h",
+          "24": "i",
+          "25": "p",
+          "26": " ",
+          "27": "m",
+          "28": "u",
+          "29": "s",
+          "30": "t",
+          "31": " ",
+          "32": "i",
+          "33": "n",
+          "34": "c",
+          "35": "l",
+          "36": "u",
+          "37": "d",
+          "38": "e",
+          "39": " ",
+          "40": "b",
+          "41": "o",
+          "42": "t",
+          "43": "h",
+          "44": " ",
+          "45": "r",
+          "46": "e",
+          "47": "l",
+          "48": "a",
+          "49": "t",
+          "50": "e",
+          "51": "d",
+          "52": "I",
+          "53": "d",
+          "54": " ",
+          "55": "a",
+          "56": "n",
+          "57": "d",
+          "58": " ",
+          "59": "r",
+          "60": "e",
+          "61": "l",
+          "62": "a",
+          "63": "t",
+          "64": "e",
+          "65": "d",
+          "66": "T",
+          "67": "o",
+          "68": ".",
+          "69": " ",
+          "70": "A",
+          "71": " ",
+          "72": "p",
+          "73": "a",
+          "74": "r",
+          "75": "t",
+          "76": "i",
+          "77": "a",
+          "78": "l",
+          "79": " ",
+          "80": "e",
+          "81": "d",
+          "82": "i",
+          "83": "t",
+          "84": " ",
+          "85": "m",
+          "86": "a",
+          "87": "y",
+          "88": " ",
+          "89": "r",
+          "90": "e",
+          "91": "t",
+          "92": "a",
+          "93": "i",
+          "94": "n",
+          "95": " ",
+          "96": "t",
+          "97": "h",
+          "98": "e",
+          "99": " ",
+          "100": "o",
+          "101": "t",
+          "102": "h",
+          "103": "e",
+          "104": "r",
+          "105": " ",
+          "106": "f",
+          "107": "i",
+          "108": "e",
+          "109": "l",
+          "110": "d",
+          "111": "."
+        }
+      },
+      "Activity": {
+        "type": "object",
+        "properties": {
+          "_id": {"type":"string","pattern":"^[a-fA-F0-9]{24}$"},
+          "createdAt": {"type":"string","format":"date-time"},
+          "updatedAt": {"type":"string","format":"date-time"},
+          "company": {"type":"string","pattern":"^[a-fA-F0-9]{24}$"},
+          "type": {
+            "type": "string",
+            "enum": [
+              "call",
+              "email",
+              "meeting",
+              "note",
+              "task_created",
+              "task_completed",
+              "deal_created",
+              "deal_stage_changed",
+              "contact_created",
+              "contact_status_changed"
+            ]
+          },
+          "title": {"type":"string","minLength":1,"maxLength":200},
+          "description": {"type":"string","maxLength":2000},
+          "relatedTo": {"type":"string","enum":["Contact","Deal","Task"]},
+          "relatedId": {"type":"string","pattern":"^[a-fA-F0-9]{24}$"},
+          "metadata": {"type":"object"},
+          "performedBy": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {"type":"string","pattern":"^[a-fA-F0-9]{24}$"},
+                  {"type":"object","properties":{"_id":{"type":"string","pattern":"^[a-fA-F0-9]{24}$"},"name":{"type":"string","minLength":1},"email":{"type":"string","format":"email"}},"required":["_id","name","email"]}
+                ]
+              },
+              {"type":"null"}
+            ]
+          }
+        }
+      },
+      "NewActivity": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "call",
+              "email",
+              "meeting",
+              "note",
+              "task_created",
+              "task_completed",
+              "deal_created",
+              "deal_stage_changed",
+              "contact_created",
+              "contact_status_changed"
+            ]
+          },
+          "title": {"type":"string","minLength":1,"maxLength":200},
+          "description": {"type":"string","maxLength":2000},
+          "relatedTo": {"type":"string","enum":["Contact","Deal","Task"]},
+          "relatedId": {"type":"string","pattern":"^[a-fA-F0-9]{24}$"},
+          "metadata": {"type":"object"}
+        },
+        "required": ["title","type"],
+        "description": {
+          "0": "T",
+          "1": "h",
+          "2": "e",
+          "3": " ",
+          "4": "e",
+          "5": "f",
+          "6": "f",
+          "7": "e",
+          "8": "c",
+          "9": "t",
+          "10": "i",
+          "11": "v",
+          "12": "e",
+          "13": " ",
+          "14": "r",
+          "15": "e",
+          "16": "l",
+          "17": "a",
+          "18": "t",
+          "19": "i",
+          "20": "o",
+          "21": "n",
+          "22": "s",
+          "23": "h",
+          "24": "i",
+          "25": "p",
+          "26": " ",
+          "27": "m",
+          "28": "u",
+          "29": "s",
+          "30": "t",
+          "31": " ",
+          "32": "i",
+          "33": "n",
+          "34": "c",
+          "35": "l",
+          "36": "u",
+          "37": "d",
+          "38": "e",
+          "39": " ",
+          "40": "b",
+          "41": "o",
+          "42": "t",
+          "43": "h",
+          "44": " ",
+          "45": "r",
+          "46": "e",
+          "47": "l",
+          "48": "a",
+          "49": "t",
+          "50": "e",
+          "51": "d",
+          "52": "I",
+          "53": "d",
+          "54": " ",
+          "55": "a",
+          "56": "n",
+          "57": "d",
+          "58": " ",
+          "59": "r",
+          "60": "e",
+          "61": "l",
+          "62": "a",
+          "63": "t",
+          "64": "e",
+          "65": "d",
+          "66": "T",
+          "67": "o",
+          "68": ".",
+          "69": " ",
+          "70": "A",
+          "71": " ",
+          "72": "p",
+          "73": "a",
+          "74": "r",
+          "75": "t",
+          "76": "i",
+          "77": "a",
+          "78": "l",
+          "79": " ",
+          "80": "e",
+          "81": "d",
+          "82": "i",
+          "83": "t",
+          "84": " ",
+          "85": "m",
+          "86": "a",
+          "87": "y",
+          "88": " ",
+          "89": "r",
+          "90": "e",
+          "91": "t",
+          "92": "a",
+          "93": "i",
+          "94": "n",
+          "95": " ",
+          "96": "t",
+          "97": "h",
+          "98": "e",
+          "99": " ",
+          "100": "o",
+          "101": "t",
+          "102": "h",
+          "103": "e",
+          "104": "r",
+          "105": " ",
+          "106": "f",
+          "107": "i",
+          "108": "e",
+          "109": "l",
+          "110": "d",
+          "111": "."
+        }
+      },
+      "EditActivity": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "call",
+              "email",
+              "meeting",
+              "note",
+              "task_created",
+              "task_completed",
+              "deal_created",
+              "deal_stage_changed",
+              "contact_created",
+              "contact_status_changed"
+            ]
+          },
+          "title": {"type":"string","minLength":1,"maxLength":200},
+          "description": {"type":"string","maxLength":2000},
+          "relatedTo": {"type":"string","enum":["Contact","Deal","Task"]},
+          "relatedId": {"type":"string","pattern":"^[a-fA-F0-9]{24}$"},
+          "metadata": {"type":"object"}
+        },
+        "minProperties": 1,
+        "additionalProperties": false,
+        "description": {
+          "0": "T",
+          "1": "h",
+          "2": "e",
+          "3": " ",
+          "4": "e",
+          "5": "f",
+          "6": "f",
+          "7": "e",
+          "8": "c",
+          "9": "t",
+          "10": "i",
+          "11": "v",
+          "12": "e",
+          "13": " ",
+          "14": "r",
+          "15": "e",
+          "16": "l",
+          "17": "a",
+          "18": "t",
+          "19": "i",
+          "20": "o",
+          "21": "n",
+          "22": "s",
+          "23": "h",
+          "24": "i",
+          "25": "p",
+          "26": " ",
+          "27": "m",
+          "28": "u",
+          "29": "s",
+          "30": "t",
+          "31": " ",
+          "32": "i",
+          "33": "n",
+          "34": "c",
+          "35": "l",
+          "36": "u",
+          "37": "d",
+          "38": "e",
+          "39": " ",
+          "40": "b",
+          "41": "o",
+          "42": "t",
+          "43": "h",
+          "44": " ",
+          "45": "r",
+          "46": "e",
+          "47": "l",
+          "48": "a",
+          "49": "t",
+          "50": "e",
+          "51": "d",
+          "52": "I",
+          "53": "d",
+          "54": " ",
+          "55": "a",
+          "56": "n",
+          "57": "d",
+          "58": " ",
+          "59": "r",
+          "60": "e",
+          "61": "l",
+          "62": "a",
+          "63": "t",
+          "64": "e",
+          "65": "d",
+          "66": "T",
+          "67": "o",
+          "68": ".",
+          "69": " ",
+          "70": "A",
+          "71": " ",
+          "72": "p",
+          "73": "a",
+          "74": "r",
+          "75": "t",
+          "76": "i",
+          "77": "a",
+          "78": "l",
+          "79": " ",
+          "80": "e",
+          "81": "d",
+          "82": "i",
+          "83": "t",
+          "84": " ",
+          "85": "m",
+          "86": "a",
+          "87": "y",
+          "88": " ",
+          "89": "r",
+          "90": "e",
+          "91": "t",
+          "92": "a",
+          "93": "i",
+          "94": "n",
+          "95": " ",
+          "96": "t",
+          "97": "h",
+          "98": "e",
+          "99": " ",
+          "100": "o",
+          "101": "t",
+          "102": "h",
+          "103": "e",
+          "104": "r",
+          "105": " ",
+          "106": "f",
+          "107": "i",
+          "108": "e",
+          "109": "l",
+          "110": "d",
+          "111": "."
+        }
+      },
+      "Event": {
+        "type": "object",
+        "properties": {
+          "company": {"type":"string","pattern":"^[a-fA-F0-9]{24}$"},
+          "deal": {"type":"string","pattern":"^[a-fA-F0-9]{24}$"},
+          "sequence": {"type":"integer","minimum":0},
+          "kind": {"type":"string","enum":["created","baseline","transition"]},
+          "previousStage": {"anyOf":[{"type":"string","enum":["lead","qualified","proposal","won","lost"]},{"type":"null"}]},
+          "stage": {"type":"string","enum":["lead","qualified","proposal","won","lost"]},
+          "actor": {"anyOf":[{"type":"string","pattern":"^[a-fA-F0-9]{24}$"},{"type":"null"}]},
+          "occurredAt": {"anyOf":[{"type":"string","format":"date-time"},{"type":"null"}]}
+        },
+        "required": ["company","deal","sequence","kind","previousStage","stage","actor","occurredAt"]
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": {
+          "0": "4",
+          "1": "0",
+          "2": "0",
+          "3": " ",
+          "4": "i",
+          "5": "n",
+          "6": "v",
+          "7": "a",
+          "8": "l",
+          "9": "i",
+          "10": "d",
+          "11": " ",
+          "12": "i",
+          "13": "n",
+          "14": "p",
+          "15": "u",
+          "16": "t",
+          "17": " ",
+          "18": "o",
+          "19": "r",
+          "20": " ",
+          "21": "d",
+          "22": "u",
+          "23": "p",
+          "24": "l",
+          "25": "i",
+          "26": "c",
+          "27": "a",
+          "28": "t",
+          "29": "e",
+          "30": ",",
+          "31": " ",
+          "32": "4",
+          "33": "0",
+          "34": "1",
+          "35": " ",
+          "36": "i",
+          "37": "n",
+          "38": "v",
+          "39": "a",
+          "40": "l",
+          "41": "i",
+          "42": "d",
+          "43": " ",
+          "44": "c",
+          "45": "r",
+          "46": "e",
+          "47": "d",
+          "48": "e",
+          "49": "n",
+          "50": "t",
+          "51": "i",
+          "52": "a",
+          "53": "l",
+          "54": "s",
+          "55": ",",
+          "56": " ",
+          "57": "4",
+          "58": "0",
+          "59": "3",
+          "60": " ",
+          "61": "f",
+          "62": "o",
+          "63": "r",
+          "64": "b",
+          "65": "i",
+          "66": "d",
+          "67": "d",
+          "68": "e",
+          "69": "n",
+          "70": ",",
+          "71": " ",
+          "72": "4",
+          "73": "0",
+          "74": "4",
+          "75": " ",
+          "76": "o",
+          "77": "u",
+          "78": "t",
+          "79": "s",
+          "80": "i",
+          "81": "d",
+          "82": "e",
+          "83": " ",
+          "84": "s",
+          "85": "c",
+          "86": "o",
+          "87": "p",
+          "88": "e",
+          "89": " ",
+          "90": "o",
+          "91": "r",
+          "92": " ",
+          "93": "a",
+          "94": "b",
+          "95": "s",
+          "96": "e",
+          "97": "n",
+          "98": "t",
+          "99": ",",
+          "100": " ",
+          "101": "4",
+          "102": "0",
+          "103": "9",
+          "104": " ",
+          "105": "c",
+          "106": "o",
+          "107": "n",
+          "108": "f",
+          "109": "l",
+          "110": "i",
+          "111": "c",
+          "112": "t",
+          "113": ",",
+          "114": " ",
+          "115": "4",
+          "116": "1",
+          "117": "3",
+          "118": " ",
+          "119": "o",
+          "120": "v",
+          "121": "e",
+          "122": "r",
+          "123": "s",
+          "124": "i",
+          "125": "z",
+          "126": "e",
+          "127": "d",
+          "128": " ",
+          "129": "b",
+          "130": "o",
+          "131": "d",
+          "132": "y",
+          "133": ",",
+          "134": " ",
+          "135": "4",
+          "136": "2",
+          "137": "9",
+          "138": " ",
+          "139": "r",
+          "140": "a",
+          "141": "t",
+          "142": "e",
+          "143": " ",
+          "144": "l",
+          "145": "i",
+          "146": "m",
+          "147": "i",
+          "148": "t",
+          "149": ",",
+          "150": " ",
+          "151": "5",
+          "152": "0",
+          "153": "0",
+          "154": " ",
+          "155": "i",
+          "156": "n",
+          "157": "t",
+          "158": "e",
+          "159": "r",
+          "160": "n",
+          "161": "a",
+          "162": "l",
+          "163": " ",
+          "164": "f",
+          "165": "a",
+          "166": "i",
+          "167": "l",
+          "168": "u",
+          "169": "r",
+          "170": "e",
+          "171": ",",
+          "172": " ",
+          "173": "5",
+          "174": "0",
+          "175": "3",
+          "176": " ",
+          "177": "u",
+          "178": "n",
+          "179": "a",
+          "180": "v",
+          "181": "a",
+          "182": "i",
+          "183": "l",
+          "184": "a",
+          "185": "b",
+          "186": "l",
+          "187": "e",
+          "188": " ",
+          "189": "t",
+          "190": "r",
+          "191": "a",
+          "192": "n",
+          "193": "s",
+          "194": "a",
+          "195": "c",
+          "196": "t",
+          "197": "i",
+          "198": "o",
+          "199": "n",
+          "200": " ",
+          "201": "s",
+          "202": "u",
+          "203": "p",
+          "204": "p",
+          "205": "o",
+          "206": "r",
+          "207": "t"
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {"status":{"type":"string","enum":["error","fail"]},"message":{"type":"string"}},
+              "required": ["status","message"]
+            }
+          }
+        }
+      }
+    },
+    "parameters": {
+      "token": {"name":"token","in":"path","required":true,"schema":{"type":"string"}},
+      "page": {"name":"page","in":"query","schema":{"type":"integer","minimum":1,"maximum":1000,"default":1}},
+      "limit": {"name":"limit","in":"query","schema":{"type":"integer","minimum":1,"maximum":100,"default":100}},
+      "fields": {
+        "name": "fields",
+        "in": "query",
+        "schema": {"type":"string"},
+        "description": "Comma-separated public fields. Prefix every field with - to exclude."
+      },
+      "sort": {
+        "name": "sort",
+        "in": "query",
+        "schema": {"type":"string"},
+        "description": "One to three filterable fields. Prefix descending fields with -. Default -createdAt with _id tie-break."
+      },
+      "createdAt": {
+        "name": "createdAt",
+        "in": "query",
+        "schema": {"oneOf":[{"type":"string","format":"date-time"},{"type":"string","format":"date"}]},
+        "description": "Exact match or use bracket suffixes [lt], [lte], [gt], [gte] for ranges."
+      },
+      "updatedAt": {
+        "name": "updatedAt",
+        "in": "query",
+        "schema": {"oneOf":[{"type":"string","format":"date-time"},{"type":"string","format":"date"}]},
+        "description": "Exact match or use bracket suffixes [lt], [lte], [gt], [gte] for ranges."
+      },
+      "id": {"name":"id","in":"path","required":true,"schema":{"type":"string","pattern":"^[a-fA-F0-9]{24}$"}},
+      "from": {
+        "name": "from",
+        "in": "query",
+        "schema": {"oneOf":[{"type":"string","format":"date-time"},{"type":"string","format":"date"}]},
+        "description": "Inclusive creation time"
+      },
+      "to": {
+        "name": "to",
+        "in": "query",
+        "schema": {"oneOf":[{"type":"string","format":"date-time"},{"type":"string","format":"date"}]},
+        "description": "Exclusive creation time"
+      }
+    }
+  }
+}

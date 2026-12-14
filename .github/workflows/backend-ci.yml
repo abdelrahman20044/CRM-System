@@ -84,6 +84,12 @@ jobs:
           npm run seed
           npm run seed
           npm run explain
+      - name: Validate OpenAPI with isolated build tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/contracts" --ignore-scripts --no-save @apidevtools/swagger-parser@12.1.0 ajv@8.18.0 ajv-formats@3.0.1
+          export NODE_PATH="$RUNNER_TEMP/contracts/node_modules"
+          node -e 'require("@apidevtools/swagger-parser").validate("openapi.json").then(()=>console.log("OpenAPI valid"))'
+          echo "NODE_PATH=$NODE_PATH" >> "$GITHUB_ENV"
       - name: Validate Docker and Compose
         run: |
           cp .env.example config.env
@@ -129,6 +135,19 @@ jobs:
             assert.equal(dealResponse.status, 201);
             assert.equal((await fetch("http://127.0.0.1:3000/api/v1/contacts", { headers })).status, 200);
             assert.equal((await fetch("http://127.0.0.1:3000/api/v1/deals", { headers })).status, 200);
+            const spec = require("./openapi.json");
+            const Ajv = require("ajv/dist/2020");
+            const ajv = new Ajv({strict:false});
+            require("ajv-formats")(ajv);
+            for (const route of ["/health","/api/v1/auth/me","/api/v1/contacts","/api/v1/deals","/api/v1/dashboard/stats","/api/v1/dashboard/pipeline","/api/v1/deals/{id}/history"]) {
+              const url = route.replace("{id}", (await dealResponse.clone().json()).data.deal._id);
+              const response = await fetch("http://127.0.0.1:3000"+url,{headers});
+              assert.equal(response.status,200);
+              const schema = spec.paths[route].get.responses[200].content["application/json"].schema;
+              const validate = ajv.compile({...schema, components:spec.components});
+              assert.ok(validate(await response.json()),ajv.errorsText(validate.errors));
+            }
+            console.log("Validated seven live response contracts");
             console.log("Compose health, transactional registration, authentication, contacts and deals passed");
           })().catch((error) => { console.error(error); process.exitCode = 1; });
           NODE
