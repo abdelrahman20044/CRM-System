@@ -1,5 +1,6 @@
 const transaction = require("../utils/transaction");
 const {
+  lockActor,
   memberView,
   activeMember,
   restrictDelete,
@@ -7,18 +8,19 @@ const {
 } = require("../utils/validateRelated");
 const { baseline, recordCreation, changeStage } = require("../utils/dealHistory");
 const History = require("../models/DealStageHistory");
-function contactView(req) {
-  return { path: "contact", select: "name status", match: { company: req.user.company._id } };
-}
-function dealFilter(req, id) {
-  return { ...buildFilter(req, id), archivedAt: null };
-}
 const Deal = require("../models/Deal");
 const Contact = require("../models/Contact");
 const AppError = require("../utils/appError");
 const catchAsync = require("../utils/catchAsync");
 const APIFeatures = require("../utils/apiFeatures");
 const buildFilter = require("../utils/buildfilter");
+
+function contactView(req) {
+  return { path: "contact", select: "name status", match: { company: req.user.company._id } };
+}
+function dealFilter(req, id) {
+  return { ...buildFilter(req, id), archivedAt: null };
+}
 
 exports.getAllDeals = catchAsync(async (req, res, next) => {
   const query = dealFilter(req);
@@ -55,7 +57,7 @@ exports.getDeal = catchAsync(async (req, res, next) => {
 
 exports.createDeal = catchAsync(async (req, res) => {
   const deal = await transaction(async (session) => {
-    await activeMember(req, req.user._id, session);
+    await lockActor(req, session);
     if (!(await lockTarget(Contact, buildFilter(req, req.body.contact), session)))
       throw new AppError("Invalid contact for your company", 400);
     const deal = new Deal({
@@ -123,23 +125,26 @@ exports.changeDealStage = catchAsync(async (req, res) => {
 });
 exports.assignDeal = catchAsync(async (req, res) => {
   const deal = await transaction(async (session) => {
+    await lockActor(req, session);
     await activeMember(req, req.body.assignedTo, session);
     const current = await Deal.findOneAndUpdate(
       dealFilter(req, req.params.id),
       { assignedTo: req.body.assignedTo },
       { new: true, runValidators: true, session },
     );
-    if (current) {
-      await current.populate({ ...memberView(req), options: { session } });
-      await current.populate({ ...contactView(req), options: { session } });
-    }
     if (!current) throw new AppError("Deal not found", 404);
+    await current.populate({ ...memberView(req), options: { session } });
+    await current.populate({ ...contactView(req), options: { session } });
+
     return current;
   });
   res.json({ status: "success", data: { deal } });
 });
 
 exports.deleteDeal = catchAsync(async (req, res) => {
-  await transaction((session) => restrictDelete(Deal, dealFilter(req, req.params.id), session));
+  await transaction(async (session) => {
+    await lockActor(req, session);
+    await restrictDelete(Deal, dealFilter(req, req.params.id), session);
+  });
   res.status(204).end();
 });

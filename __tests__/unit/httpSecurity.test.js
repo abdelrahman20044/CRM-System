@@ -62,6 +62,7 @@ test("database rejection reaches error handler without hanging or leaking detail
   expect(res.status).toBe(500);
   expect(JSON.stringify(res.body)).not.toContain("private");
   expect(res.body.stack).toBeUndefined();
+  expect(logged).toHaveBeenCalledWith("Unhandled request error", "Error");
   logged.mockRestore();
 });
 test("malformed JSON returns a safe 400", async () => {
@@ -72,4 +73,8 @@ test("malformed JSON returns a safe 400", async () => {
   expect(res.status).toBe(400);
   expect(res.body.message).toBe("Invalid JSON body");
   expect(res.body.stack).toBeUndefined();
+});
+
+test("importing the package exports the Express app without binding a socket", () => {
+  expect(require("../../server")).toBe(app);
 });

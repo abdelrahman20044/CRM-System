@@ -1,5 +1,5 @@
 const transaction = require("../utils/transaction");
-const { memberView, activeMember, restrictDelete } = require("../utils/validateRelated");
+const { lockActor, memberView, activeMember, restrictDelete } = require("../utils/validateRelated");
 const Contact = require("../models/Contact");
 const AppError = require("../utils/appError");
 const catchAsync = require("../utils/catchAsync");
@@ -42,7 +42,7 @@ exports.getContact = catchAsync(async (req, res, next) => {
 exports.createContact = catchAsync(async (req, res, next) => {
   // req.body is already validated & whitelisted by Zod
   const contact = await transaction(async (session) => {
-    await activeMember(req, req.user._id, session);
+    await lockActor(req, session);
     return new Contact({
       ...req.body,
       assignedTo: req.user._id,
@@ -58,6 +58,7 @@ exports.createContact = catchAsync(async (req, res, next) => {
 
 exports.assignContact = catchAsync(async (req, res) => {
   const contact = await transaction(async (session) => {
+    await lockActor(req, session);
     await activeMember(req, req.body.assignedTo, session);
     const current = await Contact.findOneAndUpdate(
       buildFilter(req, req.params.id),
@@ -90,6 +91,9 @@ exports.updateContact = catchAsync(async (req, res, next) => {
 });
 
 exports.deleteContact = catchAsync(async (req, res) => {
-  await transaction((session) => restrictDelete(Contact, buildFilter(req, req.params.id), session));
+  await transaction(async (session) => {
+    await lockActor(req, session);
+    await restrictDelete(Contact, buildFilter(req, req.params.id), session);
+  });
   res.status(204).end();
 });

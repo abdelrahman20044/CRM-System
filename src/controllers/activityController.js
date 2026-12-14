@@ -1,5 +1,5 @@
 const transaction = require("../utils/transaction");
-const { memberView, validateRelated } = require("../utils/validateRelated");
+const { lockActor, memberView, validateRelated } = require("../utils/validateRelated");
 const Activity = require("../models/Activity");
 const catchAsync = require("../utils/catchAsync");
 const AppError = require("../utils/appError");
@@ -40,6 +40,7 @@ exports.getActivity = catchAsync(async (req, res, next) => {
 
 exports.createActivity = catchAsync(async (req, res) => {
   const activity = await transaction(async (session) => {
+    await lockActor(req, session);
     await validateRelated(req, session);
     return new Activity({
       ...req.body,
@@ -66,7 +67,10 @@ exports.updateActivity = catchAsync(async (req, res) => {
 });
 exports.deleteActivity = catchAsync(async (req, res, next) => {
   const filter = buildFilter(req, req.params.id, "performedBy");
-  const activity = await Activity.findOneAndDelete(filter);
+  const activity = await transaction(async (session) => {
+    await lockActor(req, session);
+    return Activity.findOneAndDelete(filter, { session });
+  });
 
   if (!activity) {
     return next(new AppError("No activity found with this ID", 404));

@@ -16,6 +16,22 @@ async function lockTarget(Model, filter, session) {
   );
   return result.matchedCount === 1;
 }
+async function lockActor(req, session) {
+  if (
+    !(await lockTarget(
+      User,
+      {
+        _id: req.user._id,
+        company: req.user.company._id,
+        isActive: true,
+        role: req.user.role,
+        sessionVersion: req.user.sessionVersion || { $in: [0, null] },
+      },
+      session,
+    ))
+  )
+    throw new AppError("Permissions changed", 403);
+}
 async function activeMember(req, id, session) {
   const filter = { _id: id, company: req.user.company._id, isActive: true };
   if (!(await lockTarget(User, filter, session)))
@@ -51,4 +67,11 @@ async function restrictDelete(Model, filter, session) {
 function memberView(req, path = "assignedTo") {
   return { path, select: "name email", match: { company: req.user.company._id } };
 }
-module.exports = { validateRelated, activeMember, restrictDelete, lockTarget, memberView };
+module.exports = {
+  lockActor,
+  validateRelated,
+  activeMember,
+  restrictDelete,
+  lockTarget,
+  memberView,
+};

@@ -1,5 +1,6 @@
 const transaction = require("../utils/transaction");
 const {
+  lockActor,
   memberView,
   activeMember,
   restrictDelete,
@@ -40,7 +41,7 @@ exports.getTask = catchAsync(async (req, res, next) => {
 
 exports.createTask = catchAsync(async (req, res) => {
   const task = await transaction(async (session) => {
-    await activeMember(req, req.user._id, session);
+    await lockActor(req, session);
     await validateRelated(req, session);
     return new Task({
       ...req.body,
@@ -73,6 +74,7 @@ exports.updateTask = catchAsync(async (req, res) => {
 exports.changeTaskStatus = exports.updateTask;
 exports.assignTask = catchAsync(async (req, res) => {
   const task = await transaction(async (session) => {
+    await lockActor(req, session);
     await activeMember(req, req.body.assignedTo, session);
     const current = await Task.findOneAndUpdate(
       buildFilter(req, req.params.id),
@@ -86,6 +88,9 @@ exports.assignTask = catchAsync(async (req, res) => {
 });
 
 exports.deleteTask = catchAsync(async (req, res) => {
-  await transaction((session) => restrictDelete(Task, buildFilter(req, req.params.id), session));
+  await transaction(async (session) => {
+    await lockActor(req, session);
+    await restrictDelete(Task, buildFilter(req, req.params.id), session);
+  });
   res.status(204).end();
 });

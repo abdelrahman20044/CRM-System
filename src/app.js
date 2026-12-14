@@ -50,12 +50,19 @@ app.use(express.json({ limit: "10kb" }));
 
 // Reject ambiguous parameters before sanitizers or hpp can silently alter them.
 app.use((req, res, next) => {
-  const names = new Set();
+  const names = new Set(),
+    scalars = new Set(),
+    ranges = new Set();
   for (const [key] of new URLSearchParams(req.originalUrl.split("?").slice(1).join("?"))) {
+    const base = key.split("[")[0];
+    if (key === base) scalars.add(base);
+    else ranges.add(base);
     if (
+      names.size >= 40 ||
+      (scalars.has(base) && ranges.has(base)) ||
       names.has(key) ||
       !/^\w+(?:\[(gt|gte|lt|lte)\])?$/.test(key) ||
-      ["__proto__", "constructor", "prototype"].includes(key.split("[")[0])
+      ["__proto__", "constructor", "prototype"].includes(base)
     )
       return next(new AppError("Invalid query parameters", 400));
     names.add(key);

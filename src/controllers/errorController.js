@@ -25,7 +25,7 @@ const sendErrorProd = (err, res) => {
       message: err.message,
     });
   } else {
-    console.error("ERROR ❌", err);
+    console.error("Unhandled request error", err.name);
     res.status(500).json({
       status: "error",
       message: "something went very wrong",

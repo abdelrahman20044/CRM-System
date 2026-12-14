@@ -1,15 +1,5 @@
 const transaction = require("../utils/transaction");
-const { lockTarget } = require("../utils/validateRelated");
-async function lockActor(req, session) {
-  if (
-    !(await lockTarget(
-      User,
-      { _id: req.user._id, company: req.user.company._id, isActive: true, role: req.user.role },
-      session,
-    ))
-  )
-    throw new AppError("Permissions changed", 403);
-}
+const { lockActor } = require("../utils/validateRelated");
 const User = require("../models/User");
 const AppError = require("../utils/appError");
 const catchAsync = require("../utils/catchAsync");

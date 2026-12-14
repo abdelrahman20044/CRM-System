@@ -28,17 +28,21 @@ async function start() {
   server = app.listen(config.PORT, () => console.log("CRM listening on port", config.PORT));
   server.on("error", () => shutdown(1));
 }
-for (const signal of ["SIGTERM", "SIGINT"]) process.once(signal, () => shutdown(0));
-for (const event of ["uncaughtException", "unhandledRejection"])
-  process.on(event, () => {
-    console.error(event);
+if (require.main === module) {
+  for (const signal of ["SIGTERM", "SIGINT"]) process.once(signal, () => shutdown(0));
+  for (const event of ["uncaughtException", "unhandledRejection"])
+    process.on(event, () => {
+      console.error(event);
+      shutdown(1);
+    });
+  start().catch((error) => {
+    console.error(
+      error.message?.startsWith("Invalid settings:") || error.message?.startsWith("Stop writers")
+        ? error.message
+        : "Startup failed. Verify MongoDB connectivity and index configuration.",
+    );
     shutdown(1);
   });
-start().catch((error) => {
-  console.error(
-    error.message?.startsWith("Invalid settings:") || error.message?.startsWith("Stop writers")
-      ? error.message
-      : "Startup failed. Verify MongoDB connectivity and index configuration.",
-  );
-  shutdown(1);
-});
+} else {
+  module.exports = require("./src/app");
+}

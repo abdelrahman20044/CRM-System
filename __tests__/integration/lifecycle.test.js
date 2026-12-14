@@ -64,6 +64,7 @@ test("literal filters, malformed queries and PATCH preservation", async () => {
   expect((await api("get", "contacts?name=options")).body.results).toBe(1);
   for (const q of [
     "limit=1&limit=2",
+    "createdAt=2025-01-01&createdAt[gt]=2024-01-01",
     "status[$ne]=new",
     "fields=password",
     "page=0",
@@ -175,8 +176,13 @@ test("task lifecycle across both paths and restrictive deletion chain", async ()
 });
 test("concurrent link and parent removal cannot both commit", async () => {
   const parent = (await create("contacts", { name: "Target" })).contact;
+  await patch("contacts/" + parent._id + "/assign", { assignedTo: rep._id }).expect(200);
   const [link, remove] = await Promise.all([
-    api("post", "tasks").send({ title: "Call", relatedTo: "Contact", relatedId: parent._id }),
+    api("post", "tasks", rep.token).send({
+      title: "Call",
+      relatedTo: "Contact",
+      relatedId: parent._id,
+    }),
     api("delete", "contacts/" + parent._id),
   ]);
   expect([
