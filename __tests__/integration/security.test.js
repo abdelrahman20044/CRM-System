@@ -306,7 +306,7 @@ test("dashboard aggregates use company IDs and exclude other tenants", async () 
       .get("/api/v1/dashboard/stats")
       .set("Authorization", auth(user));
     expect(stats.body.data.wonByCurrency).toEqual([
-      { currency: "EGP", count: 1, value: "120", average: "120" },
+      { currency: "EGP", count: 1, value: "120", average: "120.00" },
     ]);
     expect(stats.body.data.salesCycleSampleSize).toBe(0);
     const pipeline = await request(app)

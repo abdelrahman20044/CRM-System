@@ -213,7 +213,7 @@ test("cohort reporting separates currencies, cycles, reopened deals and overdue 
     openByCurrency: [{ currency: "EUR", count: 1, value: "100" }],
   });
   expect(stats.wonByCurrency).toEqual([
-    { currency: "EGP", count: 1, value: "42", average: "42" },
+    { currency: "EGP", count: 1, value: "42", average: "42.00" },
     { currency: "USD", count: 2, value: "0.3", average: "0.15" },
   ]);
   expect((await get("pipeline")).pipeline).toContainEqual({
