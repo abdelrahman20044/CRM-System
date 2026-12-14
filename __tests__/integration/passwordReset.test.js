@@ -30,6 +30,7 @@ const reset = (token, newPassword = "updated-password") =>
 beforeAll(async () => {
   await connectTestDB();
   smtp = await startSMTP();
+  process.env.EMAIL_FROM = "sender@example.test";
   process.env.EMAIL_HOST = "127.0.0.1";
   process.env.EMAIL_PORT = String(smtp.port);
   process.env.EMAIL_USERNAME = "isolated-user";
@@ -66,6 +67,7 @@ afterAll(async () => {
   transportSpy?.mockRestore();
   if (smtp) await smtp.close();
   for (const name of [
+    "EMAIL_FROM",
     "EMAIL_HOST",
     "EMAIL_PORT",
     "EMAIL_USERNAME",
@@ -145,7 +147,12 @@ test("clears reset credentials on real SMTP failure without exposing the error",
   const logged = jest.spyOn(console, "log").mockImplementation(() => {});
   try {
     const res = await requestReset();
-    expect(res.status).toBe(500);
+    expect(res.status).toBe(200);
+    const unknown = await request(app)
+      .post("/api/v1/auth/forgotPassword")
+      .send({ email: "absent@example.test" })
+      .expect(200);
+    expect(res.body).toEqual(unknown.body);
     expect(res.body.stack).toBeUndefined();
     expect(JSON.stringify(res.body)).not.toContain("isolated");
     const user = await User.findById(owner._id).select("+passwordResetToken +passwordResetExpires");
@@ -242,4 +249,40 @@ test("password updates revoke same-second and legacy JWTs while the replacement 
   } finally {
     clock.mockRestore();
   }
+});
+
+test("an earlier rejected delivery cannot clear a later reset", async () => {
+  let rejectEarly, started;
+  const sending = new Promise((resolve) => {
+    started = resolve;
+  });
+  transportSpy.mockImplementationOnce(() => ({
+    sendMail: () =>
+      new Promise((resolve, reject) => {
+        rejectEarly = reject;
+        started();
+      }),
+  }));
+  const early = requestReset().then((res) => res.body);
+  await sending;
+  const later = await requestReset();
+  const token = lastToken();
+  rejectEarly(new Error("private SMTP details"));
+  expect(await early).toEqual(later.body);
+  await reset(token).expect(200);
+});
+test("only one concurrent password update succeeds and pending recovery is revoked", async () => {
+  const login = await request(app)
+    .post("/api/v1/auth/login")
+    .send({ email: owner.email, password });
+  await requestReset();
+  const token = lastToken();
+  const update = (p) =>
+    request(app)
+      .patch("/api/v1/auth/updatePassword")
+      .set("Authorization", "Bearer " + login.body.token)
+      .send({ passwordCurrent: password, password: p, passwordConfirm: p });
+  const results = await Promise.all([update("first-choice"), update("second-choice")]);
+  expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+  await reset(token).expect(400);
 });

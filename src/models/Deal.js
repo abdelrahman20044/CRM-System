@@ -55,6 +55,8 @@ const dealSchema = new mongoose.Schema(
       type: Date,
     },
 
+    archivedAt: Date,
+    stageSequence: Number,
     closedAt: {
       type: Date,
     },
@@ -70,15 +72,12 @@ const dealSchema = new mongoose.Schema(
 
 dealSchema.index({ company: 1, createdAt: -1 });
 dealSchema.index({ company: 1, stage: 1 });
-dealSchema.index({ company: 1, assignedTo: 1, createdAt: -1 });
+dealSchema.index({ company: 1, assignedTo: 1, createdAt: -1, _id: 1 }, { name: "rep_list" });
 
 dealSchema.pre("save", function () {
-  if (
-    this.isModified("stage") &&
-    (this.stage === "won" || this.stage === "lost")
-  ) {
-    if (!this.closedAt) this.closedAt = new Date();
-  }
+  if (this.isModified("stage") && (this.stage === "won" || this.stage === "lost")) {
+    this.closedAt = this.isNew ? this.createdAt || new Date() : new Date();
+  } else if (this.isModified("stage")) this.closedAt = undefined;
 });
 
 const Deal = mongoose.model("Deal", dealSchema);

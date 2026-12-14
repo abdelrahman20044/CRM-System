@@ -55,9 +55,7 @@ describe("GET /api/v1/contacts", () => {
   test("should return empty contacts array for new user", async () => {
     const token = await createUserAndGetToken();
 
-    const res = await request(app)
-      .get("/api/v1/contacts")
-      .set("Authorization", `Bearer ${token}`);
+    const res = await request(app).get("/api/v1/contacts").set("Authorization", `Bearer ${token}`);
 
     expect(res.statusCode).toBe(200);
     expect(res.body.status).toBe("success");
@@ -172,7 +170,8 @@ describe("PATCH /api/v1/contacts/:id", () => {
       .send({ name: "Test Contact" });
 
     const contactId = createRes.body.data.contact._id;
-    const originalCompany = createRes.body.data.contact.company._id || createRes.body.data.contact.company;
+    const originalCompany =
+      createRes.body.data.contact.company._id || createRes.body.data.contact.company;
 
     // Try to change company (should be blocked)
     const res = await request(app)
@@ -180,7 +179,12 @@ describe("PATCH /api/v1/contacts/:id", () => {
       .set("Authorization", `Bearer ${token}`)
       .send({ company: "hacked_company_id" });
 
-    const updatedCompany = res.body.data.contact.company._id || res.body.data.contact.company;
+    expect(res.status).toBe(400);
+    const after = await request(app)
+      .get(`/api/v1/contacts/${contactId}`)
+      .set("Authorization", `Bearer ${token}`)
+      .expect(200);
+    const updatedCompany = after.body.data.contact.company._id || after.body.data.contact.company;
     expect(updatedCompany).toBe(originalCompany);
   });
 });

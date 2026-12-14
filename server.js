@@ -1,33 +1,48 @@
-const dotenv = require("dotenv");
-
-dotenv.config({ path: "./config.env" });
-
+require("dotenv").config({ path: "./config.env", quiet: true });
+const mongoose = require("mongoose");
+mongoose.set("autoIndex", false);
+const environment = require("./src/config/environment");
 const connectDB = require("./src/config/db");
+let server,
+  stopping = false;
 
-process.on("uncaughtException", (err) => {
-  console.log("UNCAUGHT EXCEPTION! 💥 Shutting down...");
-  console.log(err.name, err.message);
-  process.exit(1);
-});
-const app = require("./src/app");
-
-if (require.main === module) {
-  connectDB().catch((err) => {
-    console.log(err);
-  });
-
-  const port = process.env.PORT || 3000;
-  const server = app.listen(port, () => {
-    console.log(`Server is running on port ${port}`);
-  });
-
-  process.on("unhandledRejection", (err) => {
-    console.log("UNHANDLED REJECTION! 💥 Shutting down...");
-    server.close(() => {
-      console.log(err.name, err.message);
-      process.exit(1);
-    }); // Exit with failure
-  });
+async function shutdown(code) {
+  if (stopping) return;
+  stopping = true;
+  process.exitCode = code;
+  const deadline = setTimeout(() => process.exit(1), 15000);
+  deadline.unref();
+  try {
+    if (server?.listening) await new Promise((resolve) => server.close(resolve));
+    await mongoose.disconnect();
+  } catch {
+    process.exitCode = 1;
+  }
 }
-
-module.exports = app;
+async function start() {
+  const config = environment();
+  const app = require("./src/app");
+  await connectDB();
+  await require("./src/config/indexes").ready();
+  if (stopping) return mongoose.disconnect();
+  server = app.listen(config.PORT, () => console.log("CRM listening on port", config.PORT));
+  server.on("error", () => shutdown(1));
+}
+if (require.main === module) {
+  for (const signal of ["SIGTERM", "SIGINT"]) process.once(signal, () => shutdown(0));
+  for (const event of ["uncaughtException", "unhandledRejection"])
+    process.on(event, () => {
+      console.error(event);
+      shutdown(1);
+    });
+  start().catch((error) => {
+    console.error(
+      error.message?.startsWith("Invalid settings:") || error.message?.startsWith("Stop writers")
+        ? error.message
+        : "Startup failed. Verify MongoDB connectivity and index configuration.",
+    );
+    shutdown(1);
+  });
+} else {
+  module.exports = require("./src/app");
+}

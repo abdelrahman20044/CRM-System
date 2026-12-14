@@ -1,3 +1,5 @@
+const transaction = require("../utils/transaction");
+const { lockActor } = require("../utils/validateRelated");
 const User = require("../models/User");
 const AppError = require("../utils/appError");
 const catchAsync = require("../utils/catchAsync");
@@ -49,9 +51,9 @@ exports.createUser = catchAsync(async (req, res, next) => {
     return next(new AppError("Admins cannot create other admins", 403));
   }
 
-  const user = await User.create({
-    ...req.body,
-    company: req.user.company,
+  const user = await transaction(async (session) => {
+    await lockActor(req, session);
+    return new User({ ...req.body, company: req.user.company._id }).save({ session });
   });
 
   user.password = undefined;
@@ -67,18 +69,29 @@ exports.updateUser = catchAsync(async (req, res, next) => {
   // Zod's enum only allows admin/manager/sales_rep (owner is impossible)
 
   const filter = buildUserFilter(req, req.params.id);
-  const target = await User.findOne(filter).setOptions({ includeInactive: true });
-  if (!target) return next(new AppError("User not found in your company", 404));
-  if (target.role === "owner" && (req.body.role || req.user.role !== "owner")) {
-    return next(new AppError("Cannot modify the owner", 403));
-  }
-  if (req.user.role === "admin" && (target.role === "admin" || req.body.role === "admin")) {
-    return next(new AppError("Admins cannot modify admins or promote users to admin", 403));
-  }
-  const user = await User.findOneAndUpdate(filter, req.body, {
-    new: true,
-    runValidators: true,
-    includeInactive: true,
+  const user = await transaction(async (session) => {
+    await lockActor(req, session);
+    const target = await User.findOne(filter)
+      .session(session)
+      .setOptions({ includeInactive: true });
+    if (!target) throw new AppError("User not found in your company", 404);
+    if (target.role === "owner" && (req.body.role || req.user.role !== "owner")) {
+      throw new AppError("Cannot modify the owner", 403);
+    }
+    if (req.user.role === "admin" && (target.role === "admin" || req.body.role === "admin")) {
+      throw new AppError("Admins cannot modify admins or promote users to admin", 403);
+    }
+    const change = { $set: req.body };
+    if (req.body.email && req.body.email !== target.email) {
+      change.$inc = { sessionVersion: 1 };
+      change.$unset = { passwordResetToken: 1, passwordResetExpires: 1 };
+    }
+    return User.findOneAndUpdate(filter, change, {
+      session,
+      new: true,
+      runValidators: true,
+      includeInactive: true,
+    });
   });
 
   if (!user) {
@@ -102,8 +115,15 @@ exports.deleteUser = catchAsync(async (req, res, next) => {
     return next(new AppError("Cannot deactivate owner", 400));
   }
 
-  user.isActive = false;
-  await user.save({ validateBeforeSave: false });
+  const result = await User.updateOne(
+    { ...filter, isActive: true, role: { $ne: "owner" } },
+    {
+      $set: { isActive: false },
+      $inc: { sessionVersion: 1 },
+      $unset: { passwordResetToken: 1, passwordResetExpires: 1 },
+    },
+  );
+  if (!result.matchedCount) throw new AppError("Account changed", 409);
 
   res.status(204).json({
     status: "success",
@@ -115,14 +135,18 @@ exports.activateUser = catchAsync(async (req, res, next) => {
   const filter = buildUserFilter(req, req.params.id);
 
   if (req.user.role === "admin") filter.role = { $nin: ["owner", "admin"] };
-  const user = await User.findOneAndUpdate(
-    filter,
-    { isActive: true },
-    {
-      new: true,
-      includeInactive: true,
-    },
-  ).select("+isActive");
+  const user = await transaction(async (session) => {
+    await lockActor(req, session);
+    return User.findOneAndUpdate(
+      filter,
+      { isActive: true },
+      {
+        new: true,
+        session,
+        includeInactive: true,
+      },
+    ).select("+isActive");
+  });
 
   if (!user) {
     return next(new AppError("User not found in your company", 404));

@@ -68,15 +68,15 @@ const taskSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-taskSchema.index({ company: 1, assignedTo: 1, status: 1 });
+taskSchema.index(
+  { company: 1, assignedTo: 1, status: 1, createdAt: -1, _id: 1 },
+  { name: "rep_list" },
+);
 taskSchema.index({ company: 1, dueDate: 1 });
 
 taskSchema.pre("save", function () {
-  if (this.isModified("status") && this.status === "completed") {
-    if (!this.completedAt) {
-      this.completedAt = new Date();
-    }
-  }
+  if (this.isModified("status"))
+    this.completedAt = this.status === "completed" ? new Date() : undefined;
 });
 
 module.exports = mongoose.model("Task", taskSchema);

@@ -11,10 +11,7 @@ const connectTestDB = async () => {
     throw new Error("TEST_DATABASE must explicitly target a local disposable crm-test database");
   }
   await mongoose.connect(uri);
-  await Promise.all([
-    require("../src/models/User").init(),
-    require("../src/models/Company").init(),
-  ]);
+  await require("../src/config/indexes").ready();
 };
 const disconnectTestDB = async () => {
   if (mongoose.connection.readyState === 1) {

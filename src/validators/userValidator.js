@@ -2,7 +2,7 @@ const { z } = require("zod");
 
 const createUserSchema = z
   .object({
-    name: z.string().min(1, "Name is required").trim(),
+    name: z.string().trim().min(1, "Name is required"),
     email: z.string().email("Please provide a valid email").toLowerCase().trim(),
     password: z.string().min(6, "Password must be at least 6 characters"),
     passwordConfirm: z.string().min(1, "Password confirm is required"),
@@ -14,13 +14,15 @@ const createUserSchema = z
     path: ["passwordConfirm"],
   });
 
-const updateUserSchema = z.object({
-  name: z.string().min(1, "Name is required").trim().optional(),
-  email: z.string().email("Please provide a valid email").toLowerCase().trim().optional(),
-  role: z.enum(["admin", "manager", "sales_rep"]).optional(),
-  // 'owner' is excluded
-  // password/passwordConfirm are excluded use updatePassword
-});
+const updateUserSchema = z
+  .object({
+    name: z.string().trim().min(1, "Name is required").optional(),
+    email: z.string().email("Please provide a valid email").toLowerCase().trim().optional(),
+    role: z.enum(["admin", "manager", "sales_rep"]).optional(),
+    // 'owner' is excluded
+    // password/passwordConfirm are excluded use updatePassword
+  })
+  .strict();
 
 module.exports = {
   createUserSchema,

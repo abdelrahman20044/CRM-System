@@ -3,28 +3,37 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan retained history with redacted output
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.24.3 git --redact --log-opts="--all" /repo
   audit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: package-lock.json
       - name: Audit production dependencies
-        run: npm audit --omit=dev --audit-level=high
+        run: npm audit --omit=dev
       - name: Audit all dependencies
         if: ${{ !cancelled() }}
-        run: npm audit --audit-level=high
+        run: npm audit
   test:
     runs-on: ubuntu-latest
     env:
       TEST_DATABASE: mongodb://127.0.0.1:27017/crm-test?replicaSet=rs0
       STANDALONE_TEST_DATABASE: mongodb://127.0.0.1:27018/crm-standalone-test
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
@@ -50,11 +59,41 @@ jobs:
             sleep 1
           done
           exit 1
-      - run: npm ci
-      - run: npm test
+      - run: npm ci --engine-strict
+      - run: npm ls glob minimatch test-exclude
+      - name: Verify nodemon watch and restart
+        run: |
+          mkdir "$RUNNER_TEMP/watch"
+          cd "$RUNNER_TEMP/watch"
+          echo 'console.log("ready")' > example.js
+          "$GITHUB_WORKSPACE/node_modules/.bin/nodemon" example.js > watch.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          sleep 3
+          echo 'console.log("reloaded")' > example.js
+          for i in {1..15}; do grep -qx reloaded watch.log && exit 0; sleep 1; done
+          cat watch.log
+          exit 1
+      - run: npm run coverage
+      - name: Verify migration, demo reruns and query plans
+        run: |
+          export NODE_ENV=development DATABASE='mongodb://127.0.0.1:27017/crm-demo?replicaSet=rs0'
+          export SEED_PASSWORD="$(openssl rand -hex 24)"
+          npm run migrate:contacts
+          npm run migrate:contacts
+          npm run seed
+          npm run seed
+          npm run explain
+      - name: Validate OpenAPI with isolated build tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/contracts" --ignore-scripts --no-save @apidevtools/swagger-parser@12.1.0 ajv@8.18.0 ajv-formats@3.0.1
+          export NODE_PATH="$RUNNER_TEMP/contracts/node_modules"
+          node -e 'require("@apidevtools/swagger-parser").validate("openapi.json").then(()=>console.log("OpenAPI valid"))'
+          echo "NODE_PATH=$NODE_PATH" >> "$GITHUB_ENV"
       - name: Validate Docker and Compose
         run: |
           cp .env.example config.env
+          echo "JWT_SECRET=$(openssl rand -hex 32)" >> config.env
           docker compose config --quiet
           docker compose -p crm-ci build
           docker rm -fv test-mongo standalone-mongo
@@ -96,6 +135,19 @@ jobs:
             assert.equal(dealResponse.status, 201);
             assert.equal((await fetch("http://127.0.0.1:3000/api/v1/contacts", { headers })).status, 200);
             assert.equal((await fetch("http://127.0.0.1:3000/api/v1/deals", { headers })).status, 200);
+            const spec = require("./openapi.json");
+            const Ajv = require("ajv/dist/2020");
+            const ajv = new Ajv({strict:false});
+            require("ajv-formats")(ajv);
+            for (const route of ["/health","/api/v1/auth/me","/api/v1/contacts","/api/v1/deals","/api/v1/dashboard/stats","/api/v1/dashboard/pipeline","/api/v1/deals/{id}/history"]) {
+              const url = route.replace("{id}", (await dealResponse.clone().json()).data.deal._id);
+              const response = await fetch("http://127.0.0.1:3000"+url,{headers});
+              assert.equal(response.status,200);
+              const schema = spec.paths[route].get.responses[200].content["application/json"].schema;
+              const validate = ajv.compile({...schema, components:spec.components});
+              assert.ok(validate(await response.json()),ajv.errorsText(validate.errors));
+            }
+            console.log("Validated seven live response contracts");
             console.log("Compose health, transactional registration, authentication, contacts and deals passed");
           })().catch((error) => { console.error(error); process.exitCode = 1; });
           NODE

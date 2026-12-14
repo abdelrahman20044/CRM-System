@@ -1,61 +1,47 @@
 const Deal = require("../models/Deal");
 const Contact = require("../models/Contact");
+const Task = require("../models/Task");
 const catchAsync = require("../utils/catchAsync");
 const buildFilter = require("../utils/buildfilter");
-
-exports.getDashboardStats = catchAsync(async (req, res, next) => {
-  const filter = buildFilter(req);
-
-  const totalContacts = await Contact.countDocuments(filter);
-  const totalDeals = await Deal.countDocuments(filter);
-  const wonDeals = await Deal.countDocuments({
-    ...filter,
-    stage: "won",
-  });
-  const openDeals = await Deal.countDocuments({
-    ...filter,
-    stage: { $nin: ["won", "lost"] },
-  });
-  const revenueResult = await Deal.aggregate([
-    { $match: { ...filter, stage: "won" } },
-    { $group: { _id: null, totalRevenue: { $sum: "$value" } } },
-  ]);
-
-  const totalRevenue = revenueResult[0]?.totalRevenue || 0;
-
-  res.status(200).json({
-    status: "success",
-    data: {
+const transaction = require("../utils/transaction");
+const sales = require("../utils/sales");
+exports.getDashboardStats = catchAsync(async (req, res) => {
+  const filter = { ...buildFilter(req), ...sales.cohort(req.query) };
+  const asOf = new Date();
+  const data = await transaction(async (session) => {
+    const totalContacts = await Contact.countDocuments(filter).session(session);
+    const overdueTasks = await Task.countDocuments({
+      ...filter,
+      status: { $in: ["pending", "in-progress"] },
+      dueDate: { $lt: asOf },
+    }).session(session);
+    const [{ counts, openByCurrency, wonByCurrency, cycle }] = await Deal.aggregate(
+      sales.stats({ ...filter, archivedAt: null }),
+    ).session(session);
+    const byStage = Object.fromEntries(counts.map((row) => [row._id, row.count]));
+    const wonDeals = byStage.won || 0,
+      lostDeals = byStage.lost || 0,
+      closed = wonDeals + lostDeals;
+    const totalDeals = counts.reduce((n, row) => n + row.count, 0);
+    return {
+      asOf,
       totalContacts,
+      overdueTasks,
       totalDeals,
       wonDeals,
-      openDeals,
-      totalRevenue,
-    },
+      lostDeals,
+      openDeals: totalDeals - closed,
+      openByCurrency,
+      wonByCurrency,
+      winRate: closed ? wonDeals / closed : null,
+      averageSalesCycleDays: cycle[0]?.days ?? null,
+      salesCycleSampleSize: cycle[0]?.count ?? 0,
+    };
   });
+  res.json({ status: "success", data });
 });
-
-exports.getPipelineData = catchAsync(async (req, res, next) => {
-  const filter = buildFilter(req);
-
-  const pipeline = await Deal.aggregate([
-    { $match: filter },
-    {
-      $group: {
-        _id: "$stage",
-        count: { $sum: 1 },
-        totalValue: { $sum: "$value" },
-      },
-    },
-    {
-      $sort: { count: -1 },
-    },
-  ]);
-
-  res.status(200).json({
-    status: "success",
-    data: {
-      pipeline,
-    },
-  });
+exports.getPipelineData = catchAsync(async (req, res) => {
+  const filter = { ...buildFilter(req), ...sales.cohort(req.query), archivedAt: null };
+  const pipeline = await Deal.aggregate(sales.pipeline(filter));
+  res.json({ status: "success", data: { pipeline } });
 });

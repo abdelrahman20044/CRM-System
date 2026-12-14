@@ -27,8 +27,11 @@ exports.protect = catchAsync(async (req, res, next) => {
   }
 
   // 4. Check if user changed password after token was issued
-  if (currentUser.changedPasswordAfter(decoded.iat, decoded.pwdChangedAt)) {
-    return next(new AppError("User recently changed password. Please log in again.", 401));
+  if (
+    (decoded.version ?? 0) !== currentUser.sessionVersion ||
+    currentUser.changedPasswordAfter(decoded.iat, decoded.pwdChangedAt)
+  ) {
+    return next(new AppError("Session invalidated. Please log in again.", 401));
   }
 
   // 5. Grant access

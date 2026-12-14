@@ -6,6 +6,7 @@ describe("ApiFeatures", () => {
   // not whether MongoDB actually works. That's what unit testing means.
   const createMockQuery = () => {
     const mockQuery = {
+      model: require("../../src/models/Contact"),
       find: jest.fn().mockReturnThis(), // jest.fn() = fake function
       sort: jest.fn().mockReturnThis(), // .mockReturnThis() = returns the object itself
       select: jest.fn().mockReturnThis(), // so chaining works: query.find().sort().select()
@@ -37,7 +38,7 @@ describe("ApiFeatures", () => {
       expect(mockQuery.find).toHaveBeenCalledWith({ name: "John" });
     });
 
-    test("should remove company and assignedTo from query (security)", () => {
+    test("should reject company and assignedTo from query (security)", () => {
       const mockQuery = createMockQuery();
       const queryString = {
         name: "John",
@@ -46,21 +47,20 @@ describe("ApiFeatures", () => {
       };
 
       const features = new ApiFeatures(mockQuery, queryString);
-      features.filter();
-
-      // A user should NOT be able to inject company or assignedTo via query params
-      expect(mockQuery.find).toHaveBeenCalledWith({ name: "John" });
+      expect(() => features.filter()).toThrow();
+      expect(mockQuery.find).not.toHaveBeenCalled();
     });
 
     test("should convert gte/gt/lte/lt to MongoDB operators", () => {
       const mockQuery = createMockQuery();
-      const queryString = { price: { gte: "100" } };
+      mockQuery.model = require("../../src/models/Deal");
+      const queryString = { value: { gte: "100" } };
 
       const features = new ApiFeatures(mockQuery, queryString);
       features.filter();
 
       // gte should become $gte (MongoDB syntax)
-      expect(mockQuery.find).toHaveBeenCalledWith({ price: { $gte: "100" } });
+      expect(mockQuery.find).toHaveBeenCalledWith({ value: { $gte: "100" } });
     });
 
     test("should return this (for chaining)", () => {
@@ -84,7 +84,7 @@ describe("ApiFeatures", () => {
       features.sort();
 
       // "name,-createdAt" becomes "name -createdAt" (MongoDB format)
-      expect(mockQuery.sort).toHaveBeenCalledWith("name -createdAt");
+      expect(mockQuery.sort).toHaveBeenCalledWith("name -createdAt _id");
     });
 
     test("should default to -createdAt when no sort param", () => {
@@ -92,7 +92,7 @@ describe("ApiFeatures", () => {
       const features = new ApiFeatures(mockQuery, {});
       features.sort();
 
-      expect(mockQuery.sort).toHaveBeenCalledWith("-createdAt");
+      expect(mockQuery.sort).toHaveBeenCalledWith("-createdAt _id");
     });
   });
 

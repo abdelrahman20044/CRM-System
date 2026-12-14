@@ -9,7 +9,8 @@ const Contact = require("../../src/models/Contact");
 const Deal = require("../../src/models/Deal");
 const Task = require("../../src/models/Task");
 const Activity = require("../../src/models/Activity");
-const auth = (user) => `Bearer ${jwt.sign({ id: user._id }, process.env.JWT_SECRET)}`;
+const auth = (user) =>
+  user.sessionToken || `Bearer ${jwt.sign({ id: user._id }, process.env.JWT_SECRET)}`;
 const data = (n) => ({
   name: `Owner ${n}`,
   email: `owner${n}@example.com`,
@@ -102,8 +103,13 @@ test.each([
     .get("/api/v1/users")
     .query({ fields })
     .set("Authorization", auth(owner));
-  expect(res.status).toBe(200);
-  for (const user of res.body.data.users) {
+  expect(res.status).toBe(400);
+  expect(res.body.data).toBeUndefined();
+  const safe = await request(app)
+    .get("/api/v1/users")
+    .set("Authorization", auth(owner))
+    .expect(200);
+  for (const user of safe.body.data.users) {
     for (const key of ["password", "passwordResetToken", "passwordResetExpires", "passwordConfirm"])
       expect(user[key]).toBeUndefined();
   }
@@ -161,8 +167,14 @@ test("deactivated users lose access and can be listed and reactivated", async ()
     ).status,
   ).toBe(200);
   expect((await request(app).get("/api/v1/auth/me").set("Authorization", auth(rep2))).status).toBe(
-    200,
+    401,
   );
+  const login = await request(app)
+    .post("/api/v1/auth/login")
+    .send({ email: rep2.email, password: "password123" })
+    .expect(200);
+  rep2.sessionToken = "Bearer " + login.body.token;
+  await request(app).get("/api/v1/auth/me").set("Authorization", auth(rep2)).expect(200);
 });
 
 test.each(["contacts", "deals", "tasks", "activities", "users"])(
@@ -179,7 +191,11 @@ test.each(["contacts", "deals", "tasks", "activities", "users"])(
     for (const method of ["get", "patch", "delete"]) {
       const req = request(app)[method](`${path}/${record._id}`).set("Authorization", auth(owner));
       const res =
-        method === "patch" ? await req.send({ title: "Changed", name: "Changed" }) : await req;
+        method === "patch"
+          ? await req.send(
+              ["contacts", "users"].includes(resource) ? { name: "Changed" } : { title: "Changed" },
+            )
+          : await req;
       expect(res.status).toBe(404);
     }
     const res = await request(app)
@@ -190,8 +206,10 @@ test.each(["contacts", "deals", "tasks", "activities", "users"])(
         performedBy: String(other._id),
       })
       .set("Authorization", auth(owner));
-    expect(res.status).toBe(200);
-    expect(res.body.data[resource].some((r) => r._id === String(record._id))).toBe(false);
+    expect(res.status).toBe(400);
+    expect(res.body.data).toBeUndefined();
+    const safe = await request(app).get(path).set("Authorization", auth(owner)).expect(200);
+    expect(safe.body.data[resource].some((r) => r._id === String(record._id))).toBe(false);
   },
 );
 
@@ -218,15 +236,12 @@ test("foreign assignments and related records are rejected", async () => {
   for (const resource of ["tasks", "activities"]) {
     expect(
       (
-        await request(app)
-          .post(`/api/v1/${resource}`)
-          .set("Authorization", auth(owner))
-          .send({
-            title: "Foreign link",
-            type: "note",
-            relatedTo: "Contact",
-            relatedId: contact._id,
-          })
+        await request(app).post(`/api/v1/${resource}`).set("Authorization", auth(owner)).send({
+          title: "Foreign link",
+          type: "note",
+          relatedTo: "Contact",
+          relatedId: contact._id,
+        })
       ).status,
     ).toBe(400);
     expect(
@@ -246,10 +261,15 @@ test("sales reps can read their own activities but cannot override ownership", a
     .set("Authorization", auth(rep))
     .send({ type: "note", title: "Mine", metadata: { source: "manual" } });
   expect(mine.status).toBe(201);
-  const list = await request(app)
+  await request(app)
     .get("/api/v1/activities")
     .query({ performedBy: String(rep2._id) })
-    .set("Authorization", auth(rep));
+    .set("Authorization", auth(rep))
+    .expect(400);
+  const list = await request(app)
+    .get("/api/v1/activities")
+    .set("Authorization", auth(rep))
+    .expect(200);
   expect(list.body.data.activities.map((a) => a._id)).toEqual([mine.body.data.activity._id]);
   expect(
     (
@@ -285,16 +305,21 @@ test("dashboard aggregates use company IDs and exclude other tenants", async () 
     const stats = await request(app)
       .get("/api/v1/dashboard/stats")
       .set("Authorization", auth(user));
-    expect(stats.body.data.totalRevenue).toBe(120);
+    expect(stats.body.data.wonByCurrency).toEqual([
+      { currency: "EGP", count: 1, value: "120", average: "120.00" },
+    ]);
+    expect(stats.body.data.salesCycleSampleSize).toBe(0);
     const pipeline = await request(app)
       .get("/api/v1/dashboard/pipeline")
       .set("Authorization", auth(user));
-    expect(pipeline.body.data.pipeline).toEqual([{ _id: "won", count: 1, totalValue: 120 }]);
+    expect(pipeline.body.data.pipeline).toEqual([
+      { stage: "won", currency: "EGP", count: 1, totalValue: "120" },
+    ]);
   }
   expect(
     (await request(app).get("/api/v1/dashboard/stats").set("Authorization", auth(rep2))).body.data
-      .totalRevenue,
-  ).toBe(0);
+      .wonByCurrency,
+  ).toEqual([]);
 });
 
 test("related-record updates cannot cross tenant boundaries", async () => {

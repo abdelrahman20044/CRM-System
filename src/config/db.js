@@ -8,7 +8,7 @@ const connectDB = async () => {
       if (!process.env.DATABASE) throw new Error("DATABASE is required");
       const uri = process.env.DATABASE.replace(
         "<db_password>",
-        process.env.DATABASE_PASSWORD || "",
+        () => process.env.DATABASE_PASSWORD || "",
       );
       await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
     })().finally(() => {
