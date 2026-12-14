@@ -4,6 +4,7 @@ const {
   getAllDeals,
   createDeal,
   getDeal,
+  getDealHistory,
   updateDeal,
   deleteDeal,
   changeDealStage,
@@ -22,20 +23,11 @@ const {
 // Protect all routes
 router.use(protect);
 
+router.route("/").get(getAllDeals).post(validate(createDealSchema), createDeal);
 
-
-router
-  .route("/")
-  .get(getAllDeals)
-  .post(validate(createDealSchema), createDeal);
-
+router.get("/:id/history", getDealHistory);
 router.patch("/:id/stage", validate(changeDealStageSchema), changeDealStage);
-router.patch(
-  "/:id/assign",
-  restrictedTo("owner", "admin"),
-  validate(assignDealSchema),
-  assignDeal,
-);
+router.patch("/:id/assign", restrictedTo("owner", "admin"), validate(assignDealSchema), assignDeal);
 
 router
   .route("/:id")

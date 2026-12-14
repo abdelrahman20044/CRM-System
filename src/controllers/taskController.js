@@ -1,10 +1,15 @@
-const validateRelated = require("../utils/validateRelated");
+const transaction = require("../utils/transaction");
+const {
+  memberView,
+  activeMember,
+  restrictDelete,
+  validateRelated,
+} = require("../utils/validateRelated");
 const Task = require("../models/Task");
 const catchAsync = require("../utils/catchAsync");
 const AppError = require("../utils/appError");
 const APIFeatures = require("../utils/apiFeatures");
 const buildFilter = require("../utils/buildfilter");
-const User = require("../models/User");
 
 exports.getAllTasks = catchAsync(async (req, res, next) => {
   const query = buildFilter(req);
@@ -13,7 +18,7 @@ exports.getAllTasks = catchAsync(async (req, res, next) => {
     .sort()
     .limitFields()
     .paginate();
-  const tasks = await features.query.populate("assignedTo", "name email");
+  const tasks = await features.query.populate(memberView(req));
   res.status(200).json({
     status: "success",
     results: tasks.length,
@@ -23,7 +28,7 @@ exports.getAllTasks = catchAsync(async (req, res, next) => {
 
 exports.getTask = catchAsync(async (req, res, next) => {
   const filter = buildFilter(req, req.params.id);
-  const task = await Task.findOne(filter).populate("assignedTo", "name email");
+  const task = await Task.findOne(filter).populate(memberView(req));
   if (!task) {
     return next(new AppError("No task found with this ID", 404));
   }
@@ -33,94 +38,54 @@ exports.getTask = catchAsync(async (req, res, next) => {
   });
 });
 
-exports.createTask = catchAsync(async (req, res, next) => {
-  await validateRelated(req);
-  // req.body is already validated & whitelisted by Zod
-  const task = await Task.create({
-    ...req.body,
-    assignedTo: req.user._id,
-    createdBy: req.user._id,
-    company: req.user.company,
+exports.createTask = catchAsync(async (req, res) => {
+  const task = await transaction(async (session) => {
+    await activeMember(req, req.user._id, session);
+    await validateRelated(req, session);
+    return new Task({
+      ...req.body,
+      company: req.user.company._id,
+      assignedTo: req.user._id,
+      createdBy: req.user._id,
+    }).save({ session });
   });
-  res.status(201).json({
-    status: "success",
-    data: { task },
+  res.status(201).json({ status: "success", data: { task } });
+});
+exports.updateTask = catchAsync(async (req, res) => {
+  const task = await transaction(async (session) => {
+    const current = await Task.findOne(buildFilter(req, req.params.id)).session(session);
+    if (!current) throw new AppError("Record not found", 404);
+    if (req.body.relatedTo !== undefined || req.body.relatedId !== undefined)
+      await validateRelated(req, session, current);
+    if (
+      req.body.status &&
+      current.status !== req.body.status &&
+      ["completed", "canceled"].includes(current.status) &&
+      ["completed", "canceled"].includes(req.body.status)
+    )
+      throw new AppError("Reopen before switching outcomes", 409);
+    current.set(req.body);
+    await current.save({ session });
+    return current.populate({ ...memberView(req), options: { session } });
   });
+  res.json({ status: "success", data: { task } });
+});
+exports.changeTaskStatus = exports.updateTask;
+exports.assignTask = catchAsync(async (req, res) => {
+  const task = await transaction(async (session) => {
+    await activeMember(req, req.body.assignedTo, session);
+    const current = await Task.findOneAndUpdate(
+      buildFilter(req, req.params.id),
+      { assignedTo: req.body.assignedTo },
+      { new: true, runValidators: true, session },
+    ).populate(memberView(req));
+    if (!current) throw new AppError("Task not found", 404);
+    return current;
+  });
+  res.json({ status: "success", data: { task } });
 });
 
-exports.updateTask = catchAsync(async (req, res, next) => {
-  const filter = buildFilter(req, req.params.id);
-  if (req.body.relatedTo !== undefined || req.body.relatedId !== undefined) {
-    const current = await Task.findOne(filter);
-    if (!current) return next(new AppError("Record not found", 404));
-    await validateRelated(req, current);
-  }
-  // req.body is already whitelisted by Zod (no company/assignedTo possible)
-  const task = await Task.findOneAndUpdate(filter, req.body, {
-    new: true,
-    runValidators: true,
-  }).populate("assignedTo", "name email");
-  if (!task) {
-    return next(new AppError("No task found with this ID", 404));
-  }
-  res.status(200).json({
-    status: "success",
-    data: { task },
-  });
-});
-
-exports.changeTaskStatus = catchAsync(async (req, res, next) => {
-  // req.body.status is guaranteed to be a valid enum value (Zod)
-  const { status } = req.body;
-  const filter = buildFilter(req, req.params.id);
-  const update = { status };
-  if (status === "completed") update.completedAt = new Date();
-  const task = await Task.findOneAndUpdate(filter, update, {
-    new: true,
-    runValidators: true,
-  }).populate("assignedTo", "name email");
-  if (!task) {
-    return next(new AppError("No task found with this ID", 404));
-  }
-  res.status(200).json({
-    status: "success",
-    data: { task },
-  });
-});
-
-exports.assignTask = catchAsync(async (req, res, next) => {
-  // req.body.assignedTo is guaranteed to exist and be a valid ObjectId format (Zod)
-  const user = await User.findOne({
-    _id: req.body.assignedTo,
-    company: req.user.company,
-    isActive: true,
-  });
-  if (!user) {
-    return next(new AppError("User not found in your company", 404));
-  }
-  const filter = buildFilter(req, req.params.id);
-  const task = await Task.findOneAndUpdate(
-    filter,
-    { assignedTo: user._id },
-    { new: true, runValidators: true },
-  ).populate("assignedTo", "name email");
-  if (!task) {
-    return next(new AppError("No task found with this ID", 404));
-  }
-  res.status(200).json({
-    status: "success",
-    data: { task },
-  });
-});
-
-exports.deleteTask = catchAsync(async (req, res, next) => {
-  const filter = buildFilter(req, req.params.id);
-  const task = await Task.findOneAndDelete(filter);
-  if (!task) {
-    return next(new AppError("No task found with this ID", 404));
-  }
-  res.status(204).json({
-    status: "success",
-    data: null,
-  });
+exports.deleteTask = catchAsync(async (req, res) => {
+  await transaction((session) => restrictDelete(Task, buildFilter(req, req.params.id), session));
+  res.status(204).end();
 });

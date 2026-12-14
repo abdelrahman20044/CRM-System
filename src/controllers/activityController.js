@@ -1,4 +1,5 @@
-const validateRelated = require("../utils/validateRelated");
+const transaction = require("../utils/transaction");
+const { memberView, validateRelated } = require("../utils/validateRelated");
 const Activity = require("../models/Activity");
 const catchAsync = require("../utils/catchAsync");
 const AppError = require("../utils/appError");
@@ -14,7 +15,7 @@ exports.getAllActivities = catchAsync(async (req, res, next) => {
     .limitFields()
     .paginate();
 
-  const activities = await features.query.populate("performedBy", "name email");
+  const activities = await features.query.populate(memberView(req, "performedBy"));
 
   res.status(200).json({
     status: "success",
@@ -25,7 +26,7 @@ exports.getAllActivities = catchAsync(async (req, res, next) => {
 
 exports.getActivity = catchAsync(async (req, res, next) => {
   const filter = buildFilter(req, req.params.id, "performedBy");
-  const activity = await Activity.findOne(filter).populate("performedBy", "name email");
+  const activity = await Activity.findOne(filter).populate(memberView(req, "performedBy"));
 
   if (!activity) {
     return next(new AppError("No activity found with this ID", 404));
@@ -37,45 +38,32 @@ exports.getActivity = catchAsync(async (req, res, next) => {
   });
 });
 
-exports.createActivity = catchAsync(async (req, res, next) => {
-  await validateRelated(req);
-  // req.body is already validated & whitelisted by Zod
-  const activity = await Activity.create({
-    ...req.body,
-    company: req.user.company,
-    performedBy: req.user._id,
+exports.createActivity = catchAsync(async (req, res) => {
+  const activity = await transaction(async (session) => {
+    await validateRelated(req, session);
+    return new Activity({
+      ...req.body,
+      company: req.user.company._id,
+      performedBy: req.user._id,
+    }).save({ session });
   });
-
-  res.status(201).json({
-    status: "success",
-    data: { activity },
-  });
+  res.status(201).json({ status: "success", data: { activity } });
 });
+exports.updateActivity = catchAsync(async (req, res) => {
+  const activity = await transaction(async (session) => {
+    const current = await Activity.findOne(buildFilter(req, req.params.id, "performedBy")).session(
+      session,
+    );
+    if (!current) throw new AppError("Record not found", 404);
+    if (req.body.relatedTo !== undefined || req.body.relatedId !== undefined)
+      await validateRelated(req, session, current);
 
-exports.updateActivity = catchAsync(async (req, res, next) => {
-  const filter = buildFilter(req, req.params.id, "performedBy");
-  if (req.body.relatedTo !== undefined || req.body.relatedId !== undefined) {
-    const current = await Activity.findOne(filter);
-    if (!current) return next(new AppError("Record not found", 404));
-    await validateRelated(req, current);
-  }
-
-  // req.body is already whitelisted by Zod (no company/performedBy possible)
-  const activity = await Activity.findOneAndUpdate(filter, req.body, {
-    new: true,
-    runValidators: true,
-  }).populate("performedBy", "name email");
-
-  if (!activity) {
-    return next(new AppError("No activity found with this ID", 404));
-  }
-
-  res.status(200).json({
-    status: "success",
-    data: { activity },
+    current.set(req.body);
+    await current.save({ session });
+    return current.populate({ ...memberView(req, "performedBy"), options: { session } });
   });
+  res.json({ status: "success", data: { activity } });
 });
-
 exports.deleteActivity = catchAsync(async (req, res, next) => {
   const filter = buildFilter(req, req.params.id, "performedBy");
   const activity = await Activity.findOneAndDelete(filter);

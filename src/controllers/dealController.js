@@ -1,13 +1,27 @@
+const transaction = require("../utils/transaction");
+const {
+  memberView,
+  activeMember,
+  restrictDelete,
+  lockTarget,
+} = require("../utils/validateRelated");
+const { baseline, recordCreation, changeStage } = require("../utils/dealHistory");
+const History = require("../models/DealStageHistory");
+function contactView(req) {
+  return { path: "contact", select: "name status", match: { company: req.user.company._id } };
+}
+function dealFilter(req, id) {
+  return { ...buildFilter(req, id), archivedAt: null };
+}
 const Deal = require("../models/Deal");
 const Contact = require("../models/Contact");
-const User = require("../models/User");
 const AppError = require("../utils/appError");
 const catchAsync = require("../utils/catchAsync");
 const APIFeatures = require("../utils/apiFeatures");
 const buildFilter = require("../utils/buildfilter");
 
 exports.getAllDeals = catchAsync(async (req, res, next) => {
-  const query = buildFilter(req);
+  const query = dealFilter(req);
 
   const features = new APIFeatures(Deal.find(query), req.query)
     .filter()
@@ -15,9 +29,7 @@ exports.getAllDeals = catchAsync(async (req, res, next) => {
     .limitFields()
     .paginate();
 
-  const deals = await features.query
-    .populate("assignedTo", "name email")
-    .populate("contact", "name email phone status");
+  const deals = await features.query.populate(memberView(req)).populate(contactView(req));
 
   res.status(200).json({
     status: "success",
@@ -27,11 +39,9 @@ exports.getAllDeals = catchAsync(async (req, res, next) => {
 });
 
 exports.getDeal = catchAsync(async (req, res, next) => {
-  const filter = buildFilter(req, req.params.id);
+  const filter = dealFilter(req, req.params.id);
 
-  const deal = await Deal.findOne(filter)
-    .populate("assignedTo", "name email")
-    .populate("contact", "name email phone status");
+  const deal = await Deal.findOne(filter).populate(memberView(req)).populate(contactView(req));
 
   if (!deal) {
     return next(new AppError("No deal found with this ID", 404));
@@ -43,37 +53,44 @@ exports.getDeal = catchAsync(async (req, res, next) => {
   });
 });
 
-exports.createDeal = catchAsync(async (req, res, next) => {
-  const contact = await Contact.findOne(buildFilter(req, req.body.contact));
-
-  if (!contact) {
-    return next(new AppError("Invalid contact for your company", 400));
-  }
-
-  // req.body is already validated & whitelisted by Zod
-  const deal = await Deal.create({
-    ...req.body,
-    contact: contact._id,
-    assignedTo: req.user._id,
-    company: req.user.company,
+exports.createDeal = catchAsync(async (req, res) => {
+  const deal = await transaction(async (session) => {
+    await activeMember(req, req.user._id, session);
+    if (!(await lockTarget(Contact, buildFilter(req, req.body.contact), session)))
+      throw new AppError("Invalid contact for your company", 400);
+    const deal = new Deal({
+      ...req.body,
+      company: req.user.company._id,
+      assignedTo: req.user._id,
+      stageSequence: 0,
+    });
+    await deal.save({ session });
+    await recordCreation(deal, req.user._id, session);
+    return deal;
   });
-
-  res.status(201).json({
-    status: "success",
-    data: { deal },
-  });
+  res.status(201).json({ status: "success", data: { deal } });
 });
-
+exports.getDealHistory = catchAsync(async (req, res) => {
+  const history = await transaction(async (session) => {
+    const deal = await Deal.findOne(dealFilter(req, req.params.id)).session(session);
+    if (!deal) throw new AppError("Deal not found", 404);
+    if (deal.stageSequence == null) return [baseline(deal)];
+    return History.find({ company: deal.company, deal: deal._id })
+      .sort("sequence")
+      .session(session);
+  });
+  res.json({ status: "success", results: history.length, data: { history } });
+});
 exports.updateDeal = catchAsync(async (req, res, next) => {
-  const filter = buildFilter(req, req.params.id);
+  const filter = dealFilter(req, req.params.id);
 
   // req.body is already whitelisted by Zod (no company/assignedTo/contact/stage possible)
   const deal = await Deal.findOneAndUpdate(filter, req.body, {
     new: true,
     runValidators: true,
   })
-    .populate("assignedTo", "name email")
-    .populate("contact", "name email phone status");
+    .populate(memberView(req))
+    .populate(contactView(req));
 
   if (!deal) {
     return next(new AppError("No deal found with that ID", 404));
@@ -85,72 +102,37 @@ exports.updateDeal = catchAsync(async (req, res, next) => {
   });
 });
 
-exports.changeDealStage = catchAsync(async (req, res, next) => {
-  // req.body.stage is guaranteed to be a valid enum value (Zod)
-  const { stage } = req.body;
-  const filter = buildFilter(req, req.params.id);
-
-  const update = { stage }; // { stage: stage }
-  if (stage === "won" || stage === "lost") update.closedAt = new Date(); // ex update is { stage: "won", closedAt: "2026-05-13..." }
-
-  const deal = await Deal.findOneAndUpdate(filter, update, {
-    new: true,
-    runValidators: true,
-  })
-    .populate("assignedTo", "name email")
-    .populate("contact", "name email phone status");
-
-  if (!deal) {
-    return next(new AppError("No deal found with that ID", 404));
-  }
-
-  res.status(200).json({
-    status: "success",
-    data: { deal },
+exports.changeDealStage = catchAsync(async (req, res) => {
+  const deal = await transaction(async (session) => {
+    const current = await changeStage(
+      dealFilter(req, req.params.id),
+      req.body.stage,
+      req.user._id,
+      session,
+    );
+    await current.populate({ ...memberView(req), options: { session } });
+    await current.populate({ ...contactView(req), options: { session } });
+    return current;
   });
+  res.json({ status: "success", data: { deal } });
+});
+exports.assignDeal = catchAsync(async (req, res) => {
+  const deal = await transaction(async (session) => {
+    await activeMember(req, req.body.assignedTo, session);
+    const current = await Deal.findOneAndUpdate(
+      dealFilter(req, req.params.id),
+      { assignedTo: req.body.assignedTo },
+      { new: true, runValidators: true, session },
+    )
+      .populate(memberView(req))
+      .populate(contactView(req));
+    if (!current) throw new AppError("Deal not found", 404);
+    return current;
+  });
+  res.json({ status: "success", data: { deal } });
 });
 
-exports.assignDeal = catchAsync(async (req, res, next) => {
-  // req.body.assignedTo is guaranteed to exist and be a valid ObjectId format (Zod)
-  const user = await User.findOne({
-    _id: req.body.assignedTo,
-    company: req.user.company,
-    isActive: true,
-  });
-
-  if (!user) {
-    return next(new AppError("User not found in your company", 404));
-  }
-
-  const filter = buildFilter(req, req.params.id);
-  const deal = await Deal.findOneAndUpdate(
-    filter,
-    { assignedTo: user._id },
-    { new: true, runValidators: true },
-  )
-    .populate("assignedTo", "name email")
-    .populate("contact", "name email phone status");
-
-  if (!deal) {
-    return next(new AppError("No deal found with that ID", 404));
-  }
-
-  res.status(200).json({
-    status: "success",
-    data: { deal },
-  });
-});
-
-exports.deleteDeal = catchAsync(async (req, res, next) => {
-  const filter = buildFilter(req, req.params.id);
-  const deal = await Deal.findOneAndDelete(filter);
-
-  if (!deal) {
-    return next(new AppError("No deal found with that ID", 404));
-  }
-
-  res.status(204).json({
-    status: "success",
-    data: null,
-  });
+exports.deleteDeal = catchAsync(async (req, res) => {
+  await transaction((session) => restrictDelete(Deal, dealFilter(req, req.params.id), session));
+  res.status(204).end();
 });

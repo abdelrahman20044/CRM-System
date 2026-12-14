@@ -4,9 +4,9 @@ const catchAsync = require("../utils/catchAsync");
 const buildFilter = require("../utils/buildfilter");
 
 exports.getDashboardStats = catchAsync(async (req, res, next) => {
-  const filter = buildFilter(req);
+  const filter = { ...buildFilter(req), archivedAt: null };
 
-  const totalContacts = await Contact.countDocuments(filter);
+  const totalContacts = await Contact.countDocuments(buildFilter(req));
   const totalDeals = await Deal.countDocuments(filter);
   const wonDeals = await Deal.countDocuments({
     ...filter,
@@ -36,7 +36,7 @@ exports.getDashboardStats = catchAsync(async (req, res, next) => {
 });
 
 exports.getPipelineData = catchAsync(async (req, res, next) => {
-  const filter = buildFilter(req);
+  const filter = { ...buildFilter(req), archivedAt: null };
 
   const pipeline = await Deal.aggregate([
     { $match: filter },
